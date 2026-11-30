@@ -1,16 +1,13 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 using Pkg
-Pkg.update()
-"Phylo" ∈ [p.name for p in values(Pkg.dependencies())] &&
-    Pkg.rm("Phylo")
-# This checkout, not whatever `Pkg.develop("Phylo")` finds by name (on a CI
-# runner, a fresh clone of the default branch, so a PR's docs were built
-# without its changes)
-Pkg.develop(path = dirname(@__DIR__))
+Pkg.resolve()
 
 using Documenter
 using Phylo
+
+# Note: GR needs to be told there is no display, or plotting fails on a CI runner.
+get!(ENV, "GKSwstype", "100")
 
 makedocs(modules = [Phylo, Phylo.API],
          sitename = "Phylo.jl",
