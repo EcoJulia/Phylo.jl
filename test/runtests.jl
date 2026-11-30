@@ -5,11 +5,20 @@ using Test
 using Phylo
 using Pkg
 
-rsmd = get(ENV, "RSMD_CROSSWALK", "FALSE")
+# Test arguments name test files to run instead of the whole suite, with or
+# without the `.jl`:
+#
+#     julia --project -e 'using Pkg; Pkg.test(test_args = ["extras_clean"])'
+requested = map(a -> endswith(a, ".jl") ? a : a * ".jl", ARGS)
+for fn in requested
+    isfile(fn) ||
+        error("`$fn` was asked for in `test_args`, but is not a file in test/")
+end
 
-if rsmd == "FALSE"
-    # Normal testing
+# Seed RNG to make tests reproducible
+Random.seed!(1234)
 
+if isempty(requested)
     # Identify files in test/ that are testing matching files in src/
     #  - src/Source.jl will be matched by test/test_Source.jl
     filebase = String[]
@@ -78,9 +87,6 @@ if rsmd == "FALSE"
         println()
     end
 
-    # Seed RNG to make tests reproducible
-    Random.seed!(1234)
-
     @testset "Phylo.jl" begin
         @test isfile(Phylo.path("runtests.jl"))
         println()
@@ -134,29 +140,33 @@ if rsmd == "FALSE"
             end
         end
     end
-end
 
-if rsmd == "TRUE" || !haskey(ENV, "RUNNER_OS") # Crosswalk runner or local testing
-    # Test RSMD crosswalk and other hygene issues
+    # Identify files that check the package against what lies outside it, such
+    # as the repository's hygiene and the code in the documentation. They are
+    # reached only once the package tests pass: a failing testset throws.
+    extrabase = filter(str -> occursin(r"^extras_.*\.jl$", str), readdir())
 
-    # Identify files that are checking package hygene
-    cleanbase = map(file -> replace(file, r"clean_(.*).jl$" => s"\1"),
-                    filter(str -> occursin(r"^clean_.*\.jl$", str),
-                           readdir()))
+    if length(extrabase) > 0
+        println()
+        @info "Running extra checks:"
+        for fn in extrabase
+            println("    = $fn")
+        end
+        println()
 
-    if length(cleanbase) > 0
-        @info "Crosswalk and clean testing:"
-        @testset begin
-            for c in cleanbase
-                println("    = $c")
-            end
-            println()
-
-            @testset for c in cleanbase
-                fn = "clean_$c.jl"
-                println("    * Verifying $c.jl ...")
+        @testset "Extra checks" begin
+            @testset for fn in extrabase
+                println("    * Running $fn ...")
                 include(fn)
             end
+        end
+    end
+else
+    @info "Running only the requested test files:"
+    @testset "Requested" begin
+        @testset for fn in requested
+            println("    * Running $fn ...")
+            include(fn)
         end
     end
 end

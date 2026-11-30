@@ -4,11 +4,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-  # The package's compat, and the paper environment's
   - package-ecosystem: "julia"
     directories:
       - "/"
       - "/examples"
+      - "/Bayes"
       - "/docs"
     schedule:
       interval: "weekly"

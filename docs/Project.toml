@@ -8,3 +8,12 @@ ResearchSoftwareMetadata = "58378933-4625-47fa-851e-05ee27d397bd"
 
 [sources]
 Phylo = {path = ".."}
+
+[compat]
+Documenter = "1"
+JuliaFormatter = "2"
+Phylo = "0.6"
+Pkg = "1.6"
+Plots = "1"
+ResearchSoftwareMetadata = "0.4"
+julia = "1.11"
