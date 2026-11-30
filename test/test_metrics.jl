@@ -3,7 +3,7 @@
 module TestMetrics
 
 using Phylo
-using AxisArrays: axisvalues
+using DimensionalData: DimensionalData, At, dims, lookup
 using Unitful
 using Test
 
@@ -56,23 +56,29 @@ end
         names = getnodename.(tree, getleaves(tree))
         d = distances(tree)
         V = vcv(tree)
-        # Same values, axes and leaf order as summing each route
+        # Same values as summing each route, along both dimensions by leaf name
         @test d ≈ routedistances(tree)
-        @test collect(axisvalues(d)[1]) == names
-        @test collect(axisvalues(V)[1]) == names
-        @test all(iszero, [d[i, i] for i in axes(d, 1)])
+        for A in (d, V)
+            @test DimensionalData.name(dims(A)) == (:from_leaf, :to_leaf)
+            @test collect(lookup(A, :from_leaf)) == names
+            @test collect(lookup(A, :to_leaf)) == names
+        end
+        @test all(iszero, [d[i, i] for i in eachindex(names)])
         # The diagonal of vcv is the leaf heights, and distances follow from it
-        h = [V[i, i] for i in axes(V, 1)]
+        h = [V[i, i] for i in eachindex(names)]
         leafheights = heightstoroot(tree)
-        @test h ≈ [leafheights[name] for name in names]
+        @test DimensionalData.name(dims(leafheights)) == (:node,)
+        @test h ≈ [leafheights[At(name)] for name in names]
         @test d ≈ h .+ h' .- 2 .* V
-        @test V == V'
+        @test parent(V) == parent(V)'
         # Off the diagonal, vcv is the height of the most recent common ancestor
         heights = nodeheights(tree)
+        @test collect(lookup(heights, :node)) ==
+              getnodename.(tree, traversal(tree, preorder))
         for _ in 1:20
             i, j = rand(eachindex(names)), rand(eachindex(names))
             i == j && continue
-            @test V[i, j] ≈ heights[mrca(tree, [names[i], names[j]])]
+            @test V[i, j] ≈ heights[At(mrca(tree, [names[i], names[j]]))]
         end
     end
 

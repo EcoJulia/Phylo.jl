@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 using RecipesBase
+using DimensionalData: lookup
 
 @recipe function f(tree::Phylo.AbstractTree; treetype = :dendrogram,
                    marker_group = nothing, line_group = nothing,
@@ -281,9 +282,11 @@ function _nodedepths(tree::Phylo.AbstractTree)
 end
 
 function _findxy(tree::Phylo.AbstractTree)
-    height = nodeheights(tree)
+    heights = nodeheights(tree)
+    names = collect(lookup(heights, :node))
+    height = Dict(zip(names, heights))
     depth = _nodedepths(tree)
-    return height, depth, AxisArrays.axes(height, 1).val
+    return height, depth, names
 end
 
 function _find_tips(height, depth, tree)

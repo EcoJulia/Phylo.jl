@@ -2,7 +2,6 @@
 
 using SimpleTraits
 using Phylo.API
-using AxisArrays
 
 @traitfn function _treehistory(tree::T,
                                node::N1) where

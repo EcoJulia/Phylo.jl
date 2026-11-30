@@ -5,9 +5,9 @@ version = "0.6.0"
 authors = ["Richard Reeve <richard.reeve@glasgow.ac.uk>", "Emily Davison", "Michael Borregaard", "Claire Harris"]
 
 [deps]
-AxisArrays = "39de3d68-74b9-583c-8d2d-e117c070f3a9"
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 DataStructures = "864edb3b-99cc-5e75-8d2d-829cb0a9cfe8"
+DimensionalData = "0703355e-b756-11e9-17c0-8b28908087d0"
 Distances = "b4f34e82-e78d-54a5-968a-f98e89d6e8f7"
 Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
 DynamicPPL = "366bfd00-2699-11ea-058f-f148b4cae6d8"
@@ -38,9 +38,9 @@ Requires = "ae029012-a4dd-5104-9daa-d747884805df"
 PhyloRCallExt = "RCall"
 
 [compat]
-AxisArrays = "0.4"
 DataFrames = "1"
 DataStructures = "0.17, 0.18, 0.19"
+DimensionalData = "0.30"
 Distances = "0.10"
 Distributions = "0.24, 0.25"
 DynamicPPL = "0.37 - 0.42"
