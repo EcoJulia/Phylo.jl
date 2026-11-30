@@ -44,13 +44,11 @@ function _leafinfotype(::Type{T}) where {RT, N, B, LI,
 end
 
 import Phylo.API: _nodedatatype
-function _nodedatatype(::Type{<:AbstractBranchTree{RT, N, B, LI, ND}}) where {
-                                                                              RT,
+function _nodedatatype(::Type{<:AbstractBranchTree{RT, N, B, LI, ND}}) where {RT,
                                                                               N,
                                                                               B,
                                                                               LI,
-                                                                              ND
-                                                                              }
+                                                                              ND}
     return ND
 end
 
@@ -268,7 +266,8 @@ function BinaryTree(lt::BinaryTree{RT, LI, ND};
     leafnames = getleafnames(lt)
     # Leaf records are conserved across trees, as could be invariant?
     leafinfos = copyinfo ? deepcopy(lt.leafinfos) : lt.leafinfos
-    nodes = OrderedDict(leaf => BinaryNode{RT, String, Branch{RT, String}}(leaf)
+    nodes = OrderedDict(leaf =>
+                            BinaryNode{RT, String, Branch{RT, String}}(leaf)
                         for leaf in leafnames)
     branches = Dict{Int, Branch{RT, String}}()
     nodedata = OrderedDict(leaf => ND() for leaf in leafnames)
@@ -281,7 +280,8 @@ function BinaryTree{RT, LI, ND}(leafnames::AbstractVector{String},
                                 BinaryTree{RT, LI, ND};
                                 rootheight::Union{Float64, Missing} =
                                 missing) where {RT, LI, ND}
-    nodes = OrderedDict(leaf => BinaryNode{RT, String, Branch{RT, String}}(leaf)
+    nodes = OrderedDict(leaf =>
+                            BinaryNode{RT, String, Branch{RT, String}}(leaf)
                         for leaf in leafnames)
     leafinfos = LI()
     nodedata = OrderedDict(leaf => ND() for leaf in leafnames)
@@ -304,7 +304,8 @@ function BinaryTree{RT, LI, ND}(leafinfos::LI,
                                 rootheight::Union{Float64, Missing} =
                                 missing) where {RT, LI, ND}
     leafnames = unique(info[1] for info in getiterator(leafinfos))
-    nodes = OrderedDict(leaf => BinaryNode{RT, String, Branch{RT, String}}(leaf)
+    nodes = OrderedDict(leaf =>
+                            BinaryNode{RT, String, Branch{RT, String}}(leaf)
                         for leaf in leafnames)
     branches = Dict{Int, Branch{RT, String}}()
     nodedata = OrderedDict(leaf => ND() for leaf in leafnames)
@@ -399,17 +400,14 @@ function PolytomousTree{RT, LI, ND}(leafinfos::LI,
 end
 
 function PolytomousTree{RT}(leafinfos::LI;
-                            rootheight::Union{Float64, Missing} = missing) where {
-                                                                                  RT,
-                                                                                  LI
-                                                                                  }
+                            rootheight::Union{Float64, Missing} = missing) where {RT,
+                                                                                  LI}
     return PolytomousTree{RT, LI, Dict{String, Any}}(leafinfos;
                                                      rootheight = rootheight)
 end
 
 function PolytomousTree(leafinfos::LI;
-                        rootheight::Union{Float64, Missing} = missing) where {LI
-                                                                              }
+                        rootheight::Union{Float64, Missing} = missing) where {LI}
     return PolytomousTree{OneRoot}(leafinfos; rootheight = rootheight)
 end
 
@@ -453,7 +451,7 @@ end
 import Phylo.API: _addoutbound!
 function _addoutbound!(tree::BinaryTree{RT}, name::String,
                        branch::B) where
-         {RT <: Rooted, B <: Branch{RT, String}}
+    {RT <: Rooted, B <: Branch{RT, String}}
     node = tree.nodes[name]
     return node.outbounds[1] ≡ nothing ?
            node.outbounds = (branch, node.outbounds[2]) :

@@ -14,7 +14,7 @@ mutable struct BinaryNode{RT <: Rooted, NL,
     function BinaryNode{RT, NL, B}(name::NL,
                                    inbound::AbstractVector{B} = B[],
                                    outbounds::AbstractVector{B} = B[]) where
-             {RT, NL, B <: AbstractBranch{RT, NL}}
+        {RT, NL, B <: AbstractBranch{RT, NL}}
         length(inbound) <= 1 ||
             error("At most one inbound connection to BinaryNode")
         n_in = length(inbound) == 0 ? nothing : inbound[1]
@@ -44,7 +44,7 @@ mutable struct Node{RT <: Rooted, NL, B <: AbstractBranch{RT, NL}} <:
     function Node{RT, NL, B}(name::NL,
                              inbound::AbstractVector{B} = B[],
                              outbounds::AbstractVector{B} = B[]) where
-             {RT, NL, B <: AbstractBranch{RT, NL}}
+        {RT, NL, B <: AbstractBranch{RT, NL}}
         length(inbound) <= 1 ||
             error("At most one inbound connection to Node")
         n_in = length(inbound) == 0 ? nothing : inbound[1]

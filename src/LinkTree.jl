@@ -31,7 +31,7 @@ mutable struct LinkNode{RT, NL, Data,
     data::Data
     function LinkNode{RT, NL, Data, B}(name::NL,
                                        data::Data = newempty(Data)) where
-             {RT, NL, Data, B}
+        {RT, NL, Data, B}
         return new{RT, NL, Data, B}(name, missing, Vector{B}(), data)
     end
 end
@@ -129,7 +129,7 @@ import Phylo.API: _getbranchname
 _getbranchname(tree::LinkTree, id::Int) = id
 function _getbranchname(tree::LinkTree{RT, NL, N, B},
                         branch::B) where
-         {RT, NL, N, B}
+    {RT, NL, N, B}
     id = branch.name
     branch ≡ tree.branches[id] || error("Branch $id not in tree")
     return id
@@ -148,7 +148,7 @@ end
 # LinkNode methods
 function LinkNode(tree::T, name::NL,
                   data::Dict{String, Any} = Dict{String, Any}()) where
-         {RT, NL, N <: LinkNode, B, T <: AbstractTree{OneTree, RT, NL, N, B}}
+    {RT, NL, N <: LinkNode, B, T <: AbstractTree{OneTree, RT, NL, N, B}}
     return N(name, missing, Vector{B}(), data)
 end
 
@@ -229,7 +229,7 @@ import Phylo.API: _removeconnection!
 function _removeconnection!(tree::AbstractTree,
                             node::LinkNode{Unrooted, NL},
                             branch::B) where
-         {NL, B <: LinkBranch{Unrooted, NL}}
+    {NL, B <: LinkBranch{Unrooted, NL}}
     return outbound ∈ _getoutbounds(tree, node) ?
            filter!(p -> p ≢ branch, node.other) :
            error("Node does not have a connection to branch $branch")
@@ -332,7 +332,7 @@ function _hasbranch(tree::LinkTree, id::Int)
 end
 function _hasbranch(tree::LinkTree{RT, NL, N, B},
                     branch::B) where
-         {RT, NL, N <: LinkNode{RT, NL}, B <: LinkBranch{RT, NL}}
+    {RT, NL, N <: LinkNode{RT, NL}, B <: LinkBranch{RT, NL}}
     return branch ∈ skipmissing(tree.branches)
 end
 
@@ -344,8 +344,8 @@ function _createbranch!(tree::LinkTree{RT, NL, N, B},
                         from::N, to::N, len::Union{LenUnits, Missing} = missing,
                         name::Union{Int, Missing} = missing,
                         data::Data = newempty(Data)) where
-         {RT <: Rooted, NL, N, Data, LenUnits,
-          B <: LinkBranch{RT, NL, Data, LenUnits}}
+    {RT <: Rooted, NL, N, Data, LenUnits,
+     B <: LinkBranch{RT, NL, Data, LenUnits}}
     id = ismissing(name) ? length(tree.branches) + 1 : name
     branch = LinkBranch(id, from, to, len, data)
     if ismissing(name)
@@ -369,8 +369,8 @@ function _createbranch!(tree::LinkTree{Unrooted, NL, N, B},
                         from::N, to::N, len::Union{LenUnits, Missing} = missing,
                         name::Union{Int, Missing} = missing,
                         data::Data = newempty(Data)) where
-         {NL, N, Data, LenUnits,
-          B <: LinkBranch{Unrooted, NL, Data, LenUnits}}
+    {NL, N, Data, LenUnits,
+     B <: LinkBranch{Unrooted, NL, Data, LenUnits}}
     id = ismissing(name) ? length(tree.branches) + 1 : name
     branch = LinkBranch(id, from, to, len, data)
     push!(tree.branches, branch)
@@ -399,7 +399,7 @@ function _deletebranch!(tree::LinkTree{Unrooted}, id::Int)
 end
 function _deletebranch!(tree::LinkTree{<:Rooted, NL, N, B},
                         branch::B) where
-         {NL, N, B}
+    {NL, N, B}
     _removeoutbound!(tree, branch.inout[1], branch)
     _removeinbound!(tree, branch.inout[2], branch)
     id = _getbranchname(tree, branch)
@@ -409,7 +409,7 @@ function _deletebranch!(tree::LinkTree{<:Rooted, NL, N, B},
 end
 function _deletebranch!(tree::LinkTree{Unrooted, NL, N, B},
                         branch::B) where
-         {NL, N, B}
+    {NL, N, B}
     _removeconnection!(tree, branch.inout[1], branch)
     _removeconnection!(tree, branch.inout[2], branch)
     id = _getbranchname(tree, branch)
@@ -421,7 +421,7 @@ end
 import Phylo.API: _createnode!
 function _createnode!(tree::LinkTree{RT, NL, N, B}, name::Union{NL, Missing},
                       data::Data = newempty(Data)) where
-         {RT <: Rooted, NL, Data, B, N <: LinkNode{RT, NL, Data, B}}
+    {RT <: Rooted, NL, Data, B, N <: LinkNode{RT, NL, Data, B}}
     nodename = ismissing(name) ? _newnodelabel(tree) : name
     _hasnode(tree, nodename) && error("Node $nodename already exists in tree.")
     node = LinkNode{RT, NL, Data, B}(nodename, data)
@@ -433,7 +433,7 @@ function _createnode!(tree::LinkTree{RT, NL, N, B}, name::Union{NL, Missing},
 end
 function _createnode!(tree::LinkTree{RT, NL, N, B}, name::Union{NL, Missing},
                       data::Data = newempty(Data)) where
-         {RT <: Unrooted, NL, Data, B, N <: LinkNode{RT, NL, Data, B}}
+    {RT <: Unrooted, NL, Data, B, N <: LinkNode{RT, NL, Data, B}}
     nodename = ismissing(name) ? _newnodelabel(tree) : name
     _hasnode(tree, nodename) && error("Node $nodename already exists in tree.")
     node = LinkNode{RT, NL, Data, B}(nodename, data)
@@ -455,7 +455,7 @@ _getleafinfo(tree::LinkTree) = tree.tipdata
 import Phylo.API: _setleafinfo!
 function _setleafinfo!(tree::LinkTree{RT, NL, N, B, TD},
                        leafinfo::TD) where
-         {RT, NL, N, B, TD}
+    {RT, NL, N, B, TD}
     return tree.tipdata = leafinfo
 end
 

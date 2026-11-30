@@ -40,7 +40,7 @@ implemented for every node type.
 """
 function _prefernodeobjects end
 function _prefernodeobjects(::Type{<:AbstractTree{TT, RT, NL, N, B}}) where
-         {TT, RT, NL, N, B}
+    {TT, RT, NL, N, B}
     return _prefernodeobjects(N)
 end
 
@@ -52,7 +52,7 @@ implemented for every branch type.
 """
 function _preferbranchobjects end
 function _preferbranchobjects(::Type{<:AbstractTree{TT, RT, NL, N, B}}) where
-         {TT, RT, NL, N, B}
+    {TT, RT, NL, N, B}
     return _preferbranchobjects(B)
 end
 
@@ -110,15 +110,16 @@ end
 
 Does this tree type prefer the node or node label type provided?
 """
-_matchtreenametype(::Type{T}, ::Type{TN}) where {T <: AbstractTree, TN} = (TN ≡
-                                                                           _treenametype(T))
+function _matchtreenametype(::Type{T}, ::Type{TN}) where {T <: AbstractTree, TN}
+    return (TN ≡
+            _treenametype(T))
+end
 
 # Need to be able to create new node and branch labels
 function _newlabel(ids::AbstractVector{Label}) where {Label <: Integer}
     return isempty(ids) ? 1 : maximum(ids) + 1
 end
-function _newlabel(ids::AbstractVector{<:AbstractVector{Label}}) where {
-                                                                        Label <:
+function _newlabel(ids::AbstractVector{<:AbstractVector{Label}}) where {Label <:
                                                                         Integer}
     return mapreduce(_newlabel, max, 1, ids)
 end
@@ -161,11 +162,11 @@ Returns a new unique node name for a tree.
 """
 function _newnodelabel end
 function _newnodelabel(tree::AbstractTree{TT, RT, String, N, B}) where
-         {TT, RT, N, B}
+    {TT, RT, N, B}
     return _newlabel(collect(getnodenames(tree)), "Node ")
 end
 function _newnodelabel(tree::AbstractTree{TT, RT, I, N, B}) where
-         {TT, RT, I <: Integer, N, B}
+    {TT, RT, I <: Integer, N, B}
     return _newlabel(collect(getnodenames(tree)))
 end
 
@@ -251,13 +252,13 @@ function _getnodenames(::T) where {T <: AbstractTree}
 end
 @traitfn function _getnodenames(tree::T,
                                 order::TraversalOrder) where
-                  {T <: AbstractTree{OneTree};
-                   !PreferNodeObjects{T}}
+    {T <: AbstractTree{OneTree};
+     !PreferNodeObjects{T}}
     return _getnodes(tree, order)
 end
 @traitfn function _getnodenames(tree::T,
                                 order::TraversalOrder) where
-                  {T <: AbstractTree{OneTree}; PreferNodeObjects{T}}
+    {T <: AbstractTree{OneTree}; PreferNodeObjects{T}}
     return _getnodename.(Ref(tree), _getnodes(tree, order))
 end
 
@@ -309,9 +310,11 @@ _nleaves(tree::AbstractTree) = length(_getleafnames(tree, anyorder))
 Returns the root(s) of a tree. May be implemented for any
 OneTree type (otherwise determined from _getnodes() and _isroot() functions).
 """
-_getroots(tree::AbstractTree{OneTree, <:Rooted}) = [node
-                                                    for node in _getnodes(tree)
-                                                    if _isroot(tree, node)]
+function _getroots(tree::AbstractTree{OneTree, <:Rooted})
+    return [node
+            for node in _getnodes(tree)
+            if _isroot(tree, node)]
+end
 
 """
     _getroot(::AbstractTree)
@@ -321,8 +324,8 @@ OneTree type (otherwise determined from _getroots()).
 """
 function _getroot end
 function _getroot(tree::AbstractTree{OneTree, <:Rooted})
-    @assert _nroots(tree)==1 "More than one root for tree "*
-    "(found $(_nroots(tree)))"
+    @assert _nroots(tree)==1 "More than one root for tree " *
+                             "(found $(_nroots(tree)))"
     return first(_getroots(tree))
 end
 
@@ -432,18 +435,18 @@ end
 end
 @traitfn function _getbranch(tree::T, src::N1,
                              dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
-                                                                      N2}}
+    {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
+                                                        N2}}
     return first(b
                  for b in _getbranches(tree)
                  if _src(tree, b) == src &&
-                    _dst(tree, b) == dst)
+        _dst(tree, b) == dst)
 end
 
 @traitfn function _getbranch(tree::T, src::N1,
                              dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1,
-                   N2; !MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree}, N1,
+     N2; !MatchNodeTypes{T, N1, N2}}
     return _getbranch(tree,
                       _getnode(tree, src),
                       _getnode(tree, dst))
@@ -513,8 +516,8 @@ end
 
 @traitfn function _hasbranch(tree::T, src::N1,
                              dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
-                                                                      N2}}
+    {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
+                                                        N2}}
     return any(_src(tree, b) == src && _dst(tree, b) == dst
                for b in _getbranches(tree))
 end
@@ -581,8 +584,7 @@ postorder or breadthfirst
 """
 function _traversal end
 function _traversal(tree::T,
-                    order::TraversalOrder) where {
-                                                  T <: AbstractTree{OneTree,
+                    order::TraversalOrder) where {T <: AbstractTree{OneTree,
                                                                <:Rooted}}
     if order == anyorder
         return _getnodes(tree)
@@ -952,8 +954,8 @@ function _conn end
 function _conn(tree::AbstractTree{OneTree, <:Rooted}, branch, exclude)
     other = [node for node in _conns(tree, branch) if node !== exclude]
     @assert length(other)==1 _getnodename(tree,
-                                          exclude)*
-    " is not connected to branch $(_getbranchname(tree, branch))"
+                                          exclude) *
+                             " is not connected to branch $(_getbranchname(tree, branch))"
     return first(other)
 end
 

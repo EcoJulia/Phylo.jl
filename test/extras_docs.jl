@@ -57,6 +57,17 @@ function _sandboxes(path::AbstractString)
     return [name => join(code[name], "\n") for name in order]
 end
 
+# Run one group's code in a bare module, so that the page must load what it
+# uses, and in a directory of its own, since pages write files.
+function _runblock(label::AbstractString, source::AbstractString)
+    sandbox = Module(Symbol("Docs_", replace(label, r"\W" => "_")))
+    return mktempdir() do dir
+        cd(dir) do
+            return include_string(sandbox, source, label)
+        end
+    end
+end
+
 # Run when named in `test_args`, and on any local run. A CI runner reaching this
 # file in a full run skips it, since the docs build runs the same blocks.
 const ASKED_FOR = any(a -> occursin("extras_docs", a), ARGS)
@@ -67,30 +78,19 @@ if ASKED_FOR || !haskey(ENV, "RUNNER_OS")
 
     @testset "Documentation code" begin
         docsdir = pkgdir(Phylo, "docs", "src")
+        pages = [relpath(joinpath(root, file), docsdir)
+                 for (root, dirs, files) in walkdir(docsdir)
+                 for file in files if endswith(file, ".md")]
         total = 0
-        for (root, dirs, files) in walkdir(docsdir)
-            for file in filter(endswith(".md"), files)
-                page = relpath(joinpath(root, file), docsdir)
-                sandboxes = _sandboxes(joinpath(root, file))
-                isempty(sandboxes) && continue
-                total += length(sandboxes)
-                println("    * $page - $(length(sandboxes)) block group(s) ...")
-                @testset "$page" begin
-                    for (name, source) in sandboxes
-                        # A bare module, so each page must load what it uses
-                        sandbox = Module(Symbol("Docs_",
-                                                replace(page, r"\W" => "_"),
-                                                "_",
-                                                replace(name, r"\W" => "_")))
-                        # A directory of its own, since pages write files
-                        mktempdir() do dir
-                            cd(dir) do
-                                @test_logs min_level = Logging.Warn include_string(sandbox,
-                                                                                   source,
-                                                                                   "$page [$name]")
-                            end
-                        end
-                    end
+        for page in pages
+            sandboxes = _sandboxes(joinpath(docsdir, page))
+            isempty(sandboxes) && continue
+            total += length(sandboxes)
+            println("    * $page - $(length(sandboxes)) block group(s) ...")
+            @testset "$page" begin
+                for (name, source) in sandboxes
+                    label = "$page [$name]"
+                    @test_logs min_level = Logging.Warn _runblock(label, source)
                 end
             end
         end

@@ -51,7 +51,7 @@ end
     polytomy = parsenewick("((A:1.0,B:2.0,C:0.5)X:1.0,(D:1.0,E:1.5)Y:2.0)R;")
     singlechild = parsenewick("(((A:1.0,B:2.0):0.4)K:0.6,(C:1.0,D:1.5):2.0)R;")
     for tree in (trees["TREE1"], rand(Nonultrametric(60)),
-                 rand(Ultrametric(60)), polytomy, singlechild)
+        rand(Ultrametric(60)), polytomy, singlechild)
         names = getnodename.(tree, getleaves(tree))
         d = distances(tree)
         V = vcv(tree)
