@@ -51,7 +51,7 @@ respectively
 """
 function nodeheights(tree::Phylo.AbstractTree; onlyleaves = false,
                      noleaves = false)
-    function findheights!(clade::String, parentheight::Float64 = 0.0)
+    function findheights!(clade, parentheight)
         myheight = parentheight
         if hasinbound(tree, clade)
             myheight += getlength(tree, getinbound(tree, clade))
@@ -61,10 +61,11 @@ function nodeheights(tree::Phylo.AbstractTree; onlyleaves = false,
             findheights!(ch, myheight)
         end
     end
+    L = _lengthtype(typeof(tree))
     names = getnodename.((tree,), traversal(tree, preorder))
-    height = AxisArray(Vector{Float64}(undef, nnodes(tree)), x = names)
+    height = AxisArray(Vector{L}(undef, nnodes(tree)), x = names)
     root = getnodename(tree, getroot(tree))
-    findheights!(root)
+    findheights!(root, zero(L))
     onlyleaves && return height[filter(t -> isleaf(tree, t), names)]
     noleaves && return height[filter(t -> !isleaf(tree, t), names)]
     return height
@@ -77,7 +78,8 @@ Distance between two nodes on a tree
 """
 function distance(tree::AbstractTree, node1, node2)
     branches = branchroute(tree, getnode(tree, node1), getnode(tree, node2))
-    return mapreduce(branch -> getlength(tree, branch), +, branches; init = 0.0)
+    return mapreduce(branch -> getlength(tree, branch), +, branches;
+                     init = zero(_lengthtype(typeof(tree))))
 end
 
 """
@@ -136,7 +138,7 @@ end
 function _sharedpaths(tree::AbstractTree{OneTree, OneRoot}, names)
     index = Dict(name => i for (i, name) in enumerate(names))
     height = nodeheights(tree)
-    shared = zeros(Float64, length(names), length(names))
+    shared = zeros(_lengthtype(typeof(tree)), length(names), length(names))
     below = Dict{eltype(names), Vector{Int}}()
     for node in traversal(tree, postorder)
         name = getnodename(tree, node)
@@ -167,7 +169,8 @@ Height of a node of the tree above the root
 """
 function heighttoroot(tree::AbstractTree{OneTree, <:Rooted}, node)
     return mapreduce(branch -> getlength(tree, branch), +,
-                     branchhistory(tree, node); init = 0.0)
+                     branchhistory(tree, node);
+                     init = zero(_lengthtype(typeof(tree))))
 end
 
 """

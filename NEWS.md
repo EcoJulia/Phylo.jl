@@ -7,6 +7,7 @@
   - Minor metadata fixes
   - Much faster `distances()` for rooted trees with branch lengths (one pass over the tree instead of a route per pair of leaves)
   - Add `vcv()`, the phylogenetic variance-covariance matrix of the leaves
+  - Heights and distances keep the units of branch lengths with units, and `Ultrametric` takes a height in any unit
 - v0.5.4
   - Use ResearchSoftwareMetadata package
 - v0.5.3

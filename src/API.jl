@@ -1002,6 +1002,17 @@ function _branchdims end
 _branchdims(::Type{<:AbstractTree}) = NoDims
 
 """
+    _lengthtype(::Type{<:AbstractTree})
+
+Return the type of the branch lengths for the tree, which heights and distances
+on the tree share. The default is a `Float64` in the preferred units of
+[`_branchdims`](@ref); a tree type that stores its lengths in units of its own
+returns their type.
+"""
+function _lengthtype end
+_lengthtype(T::Type{<:AbstractTree}) = typeof(0.0 * upreferred(_branchdims(T)))
+
+"""
     _branchdatatype(::Type{<:AbstractTree})
 
 Returns the type of the branch info data.

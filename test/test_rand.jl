@@ -5,6 +5,7 @@ module TestRand
 using Phylo
 using DataFrames
 using Random
+using Unitful
 
 using Test
 
@@ -92,5 +93,18 @@ end
     @test ntrees(ts) == 20
     @test length(getleafnames(ts)) == length(names)
     @test length(getnodenames(first(gettrees(ts)))) .== length(names) * 2 - 1
+end
+
+@testset "Heights with units" begin
+    # The same draws give the same tree, in the height's own unit
+    for S in (Ultrametric, Nonultrametric), u in (u"yr", u"Myr")
+        plain = rand(Xoshiro(7), S(20, 10.0))
+        tree = rand(Xoshiro(7), S(20, 10.0u))
+        heights = nodeheights(tree)
+        @test eltype(heights) == typeof(1.0u)
+        @test ustrip.(u, collect(heights)) ≈ collect(nodeheights(plain))
+    end
+    tree = rand(Ultrametric(20, 10.0u"Myr"))
+    @test all(h -> h ≈ 10.0u"Myr", heightstoroot(tree))
 end
 end

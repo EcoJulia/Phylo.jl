@@ -1084,9 +1084,8 @@ end
     _hasnode(tree, node) || error("Node $node does not exist")
     return _hasheight(tree, node) ? _getheight(tree, node) :
            mapreduce(b -> getlength(tree, b), +, branchhistory(tree, node);
-                     init = hasrootheight(tree) ?
-                            getrootheight(tree) :
-                            0.0 * upreferred(branchdims(T)))
+                     init = hasrootheight(tree) ? getrootheight(tree) :
+                            zero(_lengthtype(T)))
 end
 
 """

@@ -561,6 +561,14 @@ function _branchdims(::Type{<:RecursiveBranch{RT, NL, NodeData, BranchData, BT,
     return dimension(LenUnits)
 end
 
+import Phylo.API: _lengthtype
+_lengthtype(T::Type{<:RecursiveTree}) = _lengthtype(branchtype(T))
+function _lengthtype(::Type{<:RecursiveBranch{RT, NL, NodeData, BranchData, BT,
+                                              LenUnits}}) where
+    {RT, NL, NodeData, BranchData, BT, LenUnits}
+    return LenUnits
+end
+
 import Phylo.API: _getlength
 _getlength(::RecursiveTree, branch::RecursiveBranch) = branch.length
 

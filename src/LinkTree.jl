@@ -86,6 +86,9 @@ end
 import Phylo.API: _branchdims
 _branchdims(T::Type{<:LinkTree}) = _branchdims(branchtype(T))
 
+import Phylo.API: _lengthtype
+_lengthtype(T::Type{<:LinkTree}) = _lengthtype(branchtype(T))
+
 const LB{RT, LenUnits} = LinkBranch{RT, String, Dict{String, Any}, LenUnits}
 const LN{RT, LenUnits} = LinkNode{RT, String, Dict{String, Any},
                                   LB{RT, LenUnits}}
@@ -111,6 +114,10 @@ _preferbranchobjects(::Type{<:LinkBranch}) = true
 function _branchdims(::Type{B}) where {RT, NL, Data, LenUnits,
                                        B <: LinkBranch{RT, NL, Data, LenUnits}}
     return dimension(LenUnits)
+end
+function _lengthtype(::Type{B}) where {RT, NL, Data, LenUnits,
+                                       B <: LinkBranch{RT, NL, Data, LenUnits}}
+    return LenUnits
 end
 
 import Phylo.API: _src

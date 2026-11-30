@@ -4,6 +4,7 @@ module TestMetrics
 
 using Phylo
 using AxisArrays: axisvalues
+using Unitful
 using Test
 
 @testset "Metrics" begin
@@ -85,6 +86,39 @@ end
     createbranch!(nolengths, r, "C")
     @test isequal(collect(distances(nolengths)), routedistances(nolengths))
     @test_throws ArgumentError vcv(nolengths)
+end
+
+# The same tree, with every branch length multiplied by `u`
+function scaledtree(T, u)
+    tree = T(["A", "B", "C", "D"])
+    x = createnode!(tree)
+    y = createnode!(tree)
+    r = createnode!(tree)
+    createbranch!(tree, x, "A", 1.0u)
+    createbranch!(tree, x, "B", 2.0u)
+    createbranch!(tree, y, "C", 0.5u)
+    createbranch!(tree, y, "D", 1.5u)
+    createbranch!(tree, r, x, 1.0u)
+    createbranch!(tree, r, y, 2.0u)
+    return tree
+end
+
+@testset "Branch lengths with units" begin
+    families = (L -> Phylo.ReTD{OneRoot, PolytomousBranching, L},
+                L -> Phylo.LTD{OneRoot, L})
+    for family in families, u in (u"yr", u"Myr")
+        plain = scaledtree(family(Float64), 1)
+        tree = scaledtree(family(typeof(1.0u)), u)
+        # Each result keeps the tree's own unit, and matches the plain tree
+        for f in (distances, vcv, nodeheights, heightstoroot)
+            @test eltype(f(tree)) == typeof(1.0u)
+            @test ustrip.(u, collect(f(tree))) == collect(f(plain))
+        end
+        @test distance(tree, "A", "D") === 5.5u
+        @test distance(tree, "A", "A") === 0.0u
+        @test heighttoroot(tree, "D") === 3.5u
+        @test getheight(tree, "D") === 3.5u
+    end
 end
 
 end
