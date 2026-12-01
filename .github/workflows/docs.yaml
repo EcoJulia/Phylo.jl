@@ -12,8 +12,9 @@ on:
 jobs:
   build:
     permissions:
+      # actions: julia-actions/cache deletes old caches; contents: deploying
       actions: write
-      contents: read
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -23,17 +24,19 @@ jobs:
         with:
           version: '1'
           arch: x64
+      - name: Cache
+        uses: julia-actions/cache@v2
       - name: Install dependencies
         run: |
-            import Pkg
-            Pkg.develop(Pkg.PackageSpec(path=pwd()))
-            Pkg.instantiate()
-            Pkg.add("Documenter")
-        shell: julia --project=docs/ --color=yes {0}
+          import Pkg
+          Pkg.instantiate()
+        shell: julia --project=docs --color=yes {0}
       - name: Build and deploy
-        run: |
-          julia --project=docs/ --color=yes docs/make.jl
+        uses: julia-actions/julia-docdeploy@v1
+        with:
+          # docs/Project.toml takes Phylo from this checkout, and installing
+          # the package again would rewrite that with an absolute path
+          install-package: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
-          GITHUB_EVENT_NAME: push

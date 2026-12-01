@@ -191,7 +191,7 @@ end
 
 function outputsubtree!(io::IO, tree::T, node,
                         ot::Newick{NT}) where
-         {T <: AbstractTree{OneTree, OneRoot}, NT}
+    {T <: AbstractTree{OneTree, OneRoot}, NT}
     if !isleaf(tree, node)
         print(io, "(")
         for (i, branch) in enumerate(getoutbounds(tree, node))
@@ -209,7 +209,7 @@ end
 
 function outputsubtree!(io::IO, tree::T, node, ot::Newick{NT},
                         exclude = []) where
-         {T <: AbstractTree{OneTree, Unrooted}, NT}
+    {T <: AbstractTree{OneTree, Unrooted}, NT}
     cs = getconnections(tree, node, exclude)
     if !isempty(cs)
         print(io, "(")
@@ -243,13 +243,13 @@ treeOutputType(::Type{<:AbstractTree{OneTree}}) = Newick
 import Base: write
 function write(io::IO, tree::T;
                format::OT = treeOutputType(T)()) where
-         {T <: AbstractTree, OT <: NewickLike}
+    {T <: AbstractTree, OT <: NewickLike}
     return outputtree!(io, tree, format)
 end
 
 function write(file::String, tree::T;
                format::OT = treeOutputType(T)()) where
-         {T <: AbstractTree, OT <: NewickLike}
+    {T <: AbstractTree, OT <: NewickLike}
     open(file, "w") do io
         return write(io, tree, format = format)
     end
@@ -481,7 +481,7 @@ end
 function parsenode(token, state, tokens, tree::TREE,
                    lookup, siblings,
                    istip) where
-         {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
+    {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
     myname = missing
     endkinds = [T.SEMICOLON, T.COLON, T.COMMA, T.RPAREN, T.LSQUARE]
     if token.kind ∉ endkinds # We got a nodename
@@ -563,7 +563,7 @@ end
 function parsenewick!(token, state, tokens, tree::TREE,
                       lookup = Dict(), depth = 0,
                       children = Dict{NL, Dict{String, Any}}()) where
-         {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
+    {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
     mychildren = Dict{NL, Dict{String, Any}}()
     while (token.kind != T.RPAREN) & (token.kind != T.ENDMARKER)
         result = iterateskip(tokens, state)
@@ -612,7 +612,7 @@ end
 
 function parsenewick(tokens::Tokenize.Lexers.Lexer,
                      ::Type{TREE}) where
-         {RT, N, B, TREE <: AbstractTree{OneTree, RT, String, N, B}}
+    {RT, N, B, TREE <: AbstractTree{OneTree, RT, String, N, B}}
     result = iterateskip(tokens)
     if isnothing(result)
         error("Unexpected end of file at start of newick file")
@@ -637,8 +637,10 @@ end
 Parse an IOBuffer containing a newick tree and convert into a phylogenetic
 tree of type TREE <: AbstractTree
 """
-parsenewick(io::IOBuffer, ::Type{TREE}) where {TREE <: AbstractTree} = parsenewick(tokenize(io),
-                                                                                   TREE)
+function parsenewick(io::IOBuffer, ::Type{TREE}) where {TREE <: AbstractTree}
+    return parsenewick(tokenize(io),
+                       TREE)
+end
 
 """
     parsenewick(io::String, ::Type{TREE}) where TREE <: AbstractTree
@@ -646,8 +648,10 @@ parsenewick(io::IOBuffer, ::Type{TREE}) where {TREE <: AbstractTree} = parsenewi
 Parse a String containing a newick tree and convert into a phylogenetic
 tree of type TREE <: AbstractTree
 """
-parsenewick(s::String, ::Type{TREE}) where {TREE <: AbstractTree} = parsenewick(IOBuffer(s),
-                                                                                TREE)
+function parsenewick(s::String, ::Type{TREE}) where {TREE <: AbstractTree}
+    return parsenewick(IOBuffer(s),
+                       TREE)
+end
 
 """
     parsenewick(io::IOStream, ::Type{TREE}) where TREE <: AbstractTree
@@ -678,7 +682,7 @@ end
 import Base: parse
 function parse(::Type{T}, str;
                format::OT = treeOutputType(T)()) where
-         {T <: AbstractTree, OT <: NewickLike}
+    {T <: AbstractTree, OT <: NewickLike}
     return parsenewicklike(T, str, format)
 end
 

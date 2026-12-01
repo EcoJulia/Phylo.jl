@@ -1,25 +1,25 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 using Pkg
-Pkg.update()
-"Phylo" ∈ [p.name for p in values(Pkg.dependencies())] &&
-    Pkg.rm("Phylo")
-Pkg.develop("Phylo")
+Pkg.resolve()
 
 using Documenter
 using Phylo
+
+# Note: GR needs to be told there is no display, or plotting fails on a CI runner.
+get!(ENV, "GKSwstype", "100")
 
 makedocs(modules = [Phylo, Phylo.API],
          sitename = "Phylo.jl",
          pages = ["Home" => "index.md",
              "Tutorial / Quick start" => "tutorial.md",
              "Manual" => Any["Phylogeny data types" => "man/treetypes.md",
-                             "Creating and writing phylogenies" => "man/io.md",
-                             "Manipulating and building phylogenies" => "man/manipulating.md",
-                             "Traversal and iterators" => "man/traversal.md",
-                             "Getting phylogeny attributes" => "man/attributes.md",
-                             "Modelling traits" => "man/modelling.md",
-                             "Plotting" => "man/plotting.md"],
+                 "Creating and writing phylogenies" => "man/io.md",
+                 "Manipulating and building phylogenies" => "man/manipulating.md",
+                 "Traversal and iterators" => "man/traversal.md",
+                 "Getting phylogeny attributes" => "man/attributes.md",
+                 "Modelling traits" => "man/modelling.md",
+                 "Plotting" => "man/plotting.md"],
              "List of functions" => "functionlist.md",
              "API" => "api.md"];
          format = Documenter.HTML(size_threshold_ignore = ["man/plotting.md",

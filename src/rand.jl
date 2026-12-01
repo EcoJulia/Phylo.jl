@@ -104,7 +104,7 @@ end
 
 function rand(rng::AbstractRNG,
               t::Nonultrametric{T, SAMP, U}) where
-         {T, SAMP, U}
+    {T, SAMP, U}
     t.n >= 2 || error("A tree must have at least 2 tips")
     if ismissing(t.leafinfo)
         tree = T(t.tiplabels)
@@ -170,7 +170,7 @@ struct Ultrametric{T <: AbstractTree,
     function Ultrametric{T, SAMP, U}(tiplabels::Vector{String},
                                      sampleable::SAMP,
                                      height::U = 1.0) where
-             {T, SAMP, U}
+        {T, SAMP, U}
         return new{T, SAMP, U}(length(tiplabels), tiplabels,
                                sampler(sampleable), missing, height)
     end
@@ -240,15 +240,15 @@ end
 
 function rand(s::S,
               treenames::AbstractVector{LABEL}) where
-         {LABEL, TREE <: AbstractTree,
-          S <: Sampleable{Univariate, Phylogenetics{TREE}}}
+    {LABEL, TREE <: AbstractTree,
+     S <: Sampleable{Univariate, Phylogenetics{TREE}}}
     return rand(Random.GLOBAL_RNG, s, treenames)
 end
 
 function rand(rng::AbstractRNG, s::S,
               treenames::AbstractVector{LABEL}) where
-         {LABEL, TREE <: AbstractTree{OneTree},
-          S <: Sampleable{Univariate, Phylogenetics{TREE}}}
+    {LABEL, TREE <: AbstractTree{OneTree},
+     S <: Sampleable{Univariate, Phylogenetics{TREE}}}
     trees = Dict{eltype(treenames), TREE}()
     for name in treenames
         trees[name] = rand(rng, s)
@@ -258,8 +258,8 @@ end
 
 function rand(rng::AbstractRNG, s::S,
               n::Tuple{Int}) where
-         {TREE <: AbstractTree{OneTree},
-          S <: Sampleable{Univariate, Phylogenetics{TREE}}}
+    {TREE <: AbstractTree{OneTree},
+     S <: Sampleable{Univariate, Phylogenetics{TREE}}}
     return rand(rng, s, 1:n[1])
 end
 
@@ -279,8 +279,18 @@ determined by the third argument to the constructor `start`:
 function BrownianTrait(tree::AbstractTree, trait::String, start::Number = 0.0;
                        σ² = missing, σ = missing, f::Function = identity)
 
-Note that when `Unitful` is being used, either here or in branch
-lengths, `σ`/`σ²` keyword argument units must be appropriate. The final keyword argument, `f`, is a function to transform the evolved gaussian trait into its true value. By default this is the identity function, but can, for instance, be `abs` to force a positive value on the trait, or more complex functions as required, such as a transformation to turn a continuous variable into a discrete trait
+`σ²` is the variance the trait gains per unit of branch length, and `σ` is its
+square root. If both are given, `σ` is used; if neither, the variance is one per
+unit of branch length. With units, `σ²` is in the trait's units squared per unit
+of branch length, such as `mm^2/Myr` for a trait in mm on a tree in Myr, and `σ`
+in `mm/Myr^(1/2)`. The constructor checks that the dimensions of the trait,
+`σ` and the branch lengths combine, and converts between compatible units.
+
+The final keyword argument, `f`, is a function to transform the evolved gaussian
+trait into its true value. By default this is the identity function, but can,
+for instance, be `abs` to force a positive value on the trait, or more complex
+functions as required, such as a transformation to turn a continuous variable
+into a discrete trait.
 """
 struct BrownianTrait{T <: AbstractTree, N <: Number} <:
        Sampleable{Univariate, EvolvedTrait{T}}
@@ -294,7 +304,7 @@ end
 function BrownianTrait(tree::T, trait::String, start::N = 0.0;
                        σ² = missing, σ = missing,
                        f::Function = identity) where
-         {T <: AbstractTree, N <: Number}
+    {T <: AbstractTree, N <: Number}
     iscontinuous(N) ||
         throw(TypeError(:BrownianTrait,
                         "Type $N must be continuous for a Gaussian Trait",
@@ -311,10 +321,11 @@ function BrownianTrait(tree::T, trait::String, start::N = 0.0;
         dimension(sqrt(getlength(tree, first(getbranches(tree))))) ||
             throw(DimensionMismatch("Dimensions of start, σ[²] and branch lengths must combine correctly if using Unitful"))
         return BrownianTrait{T, N}(tree, trait, start,
-                                   ((rng::AbstractRNG, start::N, length) -> start +
-                                                                            randn(rng,
-                                                                                  typeof(one(start))) *
-                                                                            sqrt(length)),
+                                   ((rng::AbstractRNG, start::N,
+                                     length) -> start +
+                                                randn(rng,
+                                                      typeof(one(start))) *
+                                                sqrt(length)),
                                    f)
     else
         dimension(N) ≡
@@ -322,13 +333,20 @@ function BrownianTrait(tree::T, trait::String, start::N = 0.0;
                                      first(getbranches(tree))))) ||
             throw(DimensionMismatch("Dimensions of start, σ[²] and branch lengths must combine correctly if using Unitful"))
         return BrownianTrait{T, N}(tree, trait, start,
-                                   ((rng::AbstractRNG, start::N, length) -> start +
-                                                                            σ *
-                                                                            randn(rng,
-                                                                                  typeof(one(start))) *
-                                                                            sqrt(length)),
+                                   ((rng::AbstractRNG, start::N,
+                                     length) -> start +
+                                                σ *
+                                                randn(rng,
+                                                      typeof(one(start))) *
+                                                sqrt(length)),
                                    f)
     end
+end
+
+# A branch length at the numeric precision of the trait type `N`, keeping the
+# length's own units, which can differ from the trait's
+function _traitlength(::Type{N}, len) where {N <: Number}
+    return numtype(N)(ustrip(len)) * unit(len)
 end
 
 function rand!(rng::AbstractRNG,
@@ -349,7 +367,8 @@ function rand!(rng::AbstractRNG,
             prt = src(tree, inb)
             previous = use_dict ? trait[prt] :
                        getnodedata(tree, prt, bm.trait)
-            value = bm._rand(rng, previous, N(getlength(tree, inb)))
+            value = bm._rand(rng, previous,
+                             _traitlength(N, getlength(tree, inb)))
             if use_dict
                 trait[node] = value
                 setnodedata!(tree, node, bm.trait, bm.f(value))
@@ -374,7 +393,8 @@ function rand(rng::AbstractRNG,
             inb = getinbound(bm.tree, node)
             prt = src(bm.tree, inb)
             previous = untrait[prt]
-            value = bm._rand(rng, previous, N(getlength(bm.tree, inb)))
+            value = bm._rand(rng, previous,
+                             _traitlength(N, getlength(bm.tree, inb)))
             untrait[node] = value
             traitbyname[getnodename(bm.tree, node)] = bm.f(value)
         end
@@ -411,7 +431,7 @@ end
 function DiscreteTrait(tree::TREE, ttype::Type{TRAIT},
                        transition_matrix::AbstractMatrix{N},
                        trait::String = "$ttype") where
-         {TREE <: AbstractTree, TRAIT <: Enum, N <: Number}
+    {TREE <: AbstractTree, TRAIT <: Enum, N <: Number}
     all(size(transition_matrix) .== length(instances(TRAIT))) ||
         error("Transition matrix size must match number of traits in $TRAIT")
     dimension(first(transition_matrix)) ==
@@ -500,7 +520,7 @@ end
 function SymmetricDiscreteTrait(tree::TREE, ttype::Type{TRAIT},
                                 transition_rate::N,
                                 trait::String = "$ttype") where
-         {TREE <: AbstractTree, TRAIT <: Enum, N <: Number}
+    {TREE <: AbstractTree, TRAIT <: Enum, N <: Number}
     dimension(getlength(tree, first(getbranches(tree))) *
               transition_rate) == NoDims ||
         throw(DimensionMismatch("Dimensions of transition_matrix and branch lengths must cancel correctly if using Unitful"))

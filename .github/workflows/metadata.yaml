@@ -1,4 +1,4 @@
-name: Metadata and hygene
+name: Metadata and hygiene
 
 on:
   push:
@@ -37,7 +37,6 @@ jobs:
         uses: julia-actions/cache@v2
       - name: Build package
         uses: julia-actions/julia-buildpkg@v1
-      - name: Running
-        uses: julia-actions/julia-runtest@v1
-        env:
-          RSMD_CROSSWALK: TRUE
+      - name: Running hygiene tests
+        # Through Pkg.test, which provides the test target's dependencies
+        run: julia --project=. -e 'using Pkg; Pkg.test(test_args = ["extras_clean"])'

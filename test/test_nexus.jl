@@ -20,12 +20,12 @@ using Test
     end
 
     @testset "For $TreeType" for TreeType in [
-        NamedTree,
-        Phylo.LTD{OneRoot, Float64},
-        Phylo.LTD{ManyRoots, Float64},
-        RootedTree,
-        ManyRootTree
-    ]
+                                     NamedTree,
+                                     Phylo.LTD{OneRoot, Float64},
+                                     Phylo.LTD{ManyRoots, Float64},
+                                     RootedTree,
+                                     ManyRootTree
+                                 ]
         tree = open(f -> parsenewick(f, TreeType), Phylo.path("H1N1.newick"))
         tree_p = open(f -> parse(TreeType, f, format = Newick()),
                       Phylo.path("H1N1.newick"))

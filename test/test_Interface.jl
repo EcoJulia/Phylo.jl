@@ -19,9 +19,11 @@ end
 
 @testset "Build and tear down trees" begin
     @testset "For $TreeType" for TreeType in [NamedTree, NamedBinaryTree,
-        BinaryTree{ManyRoots, DataFrame, Vector{Float64}},
-        Phylo.LTD{OneRoot, Float64}, Phylo.LTD{ManyRoots, Float64},
-        RootedTree, ManyRootTree]
+                                     BinaryTree{ManyRoots, DataFrame,
+                                                Vector{Float64}},
+                                     Phylo.LTD{OneRoot, Float64},
+                                     Phylo.LTD{ManyRoots, Float64},
+                                     RootedTree, ManyRootTree]
         @test treetype(TreeType) == OneTree
         species = ["Dog", "Cat", "Human", "Potato", "Apple"]
         data = Dict(name => Phylo._emptydata(nodedatatype(TreeType))
@@ -53,10 +55,10 @@ end
         @test_throws Exception getroot(tree)
         branches = map(innodes) do node
             itr = Iterators.filter(name -> hasoutboundspace(tree, name) &&
-                                               name != node &&
-                                               name ∉
-                                               getdescendants(tree, node) &&
-                                               name ∉ species,
+                                           name != node &&
+                                           name ∉
+                                           getdescendants(tree, node) &&
+                                           name ∉ species,
                                    allnodes)
             global matchbranch = !matchbranch
             if matchbranch
