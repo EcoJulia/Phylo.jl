@@ -134,6 +134,10 @@ diagonal. This is the covariance of trait values at the leaves under Brownian
 motion with unit rate. Returns a `DimArray` along `Dim{:from_leaf}` and
 `Dim{:to_leaf}`, each over the leaf names in the order of `getleaves(tree)`.
 Every branch must have a length.
+
+To factorise it with LAPACK, call `cholesky(Symmetric(parent(vcv(tree))))`.
+Given the `DimArray` itself, `cholesky` uses a generic method, which is far
+slower.
 """
 function vcv(tree::AbstractTree{OneTree, OneRoot})
     _hasalllengths(tree) ||
