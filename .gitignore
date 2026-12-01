@@ -1,5 +1,11 @@
 *.jl.cov
 *.jl.*.cov
 *.jl.mem
+Data/.gbif_credentials.jl
+*.csv
 Manifest.toml
 Manifest-v*.toml
+*benchmark_datasets
+.DS_Store
+/.vscode
+.Rhistory
