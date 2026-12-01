@@ -68,7 +68,7 @@ jobs:
         install.packages("phylolm", repos="http://cran.r-project.org")
       shell: R --vanilla --file={0}
     - name: Cache
-      uses: julia-actions/cache@v2
+      uses: julia-actions/cache@v3
     - name: Restore Conda's environment directory
       # The cache restores Conda's package, which records this directory, but not
       # the directory, and Conda (which RCall loads) cannot precompile without it
