@@ -18,7 +18,10 @@ using Random
     @test_deprecated treenameiter(t)
 end
 
-@testset "Sort $TreeType" for TreeType in [RootedTree, Phylo.LTD{OneRoot, Float64}]
+@testset "Sort $TreeType" for TreeType in [
+                                  RootedTree,
+                                  Phylo.LTD{OneRoot, Float64}
+                              ]
     tree = rand(Nonultrametric{TreeType}(100))
     @test validate!(deepcopy(tree))
     t2 = sort(tree)

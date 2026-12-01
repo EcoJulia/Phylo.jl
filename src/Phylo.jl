@@ -230,7 +230,7 @@ to reverse the sorting order.
 function Base.sort!(tree::T;
                     uselength = all(haslength.(Ref(tree), getbranches(tree))),
                     rev = false) where
-         {T <: AbstractTree{OneTree, <:Rooted}}
+    {T <: AbstractTree{OneTree, <:Rooted}}
     function loc!(clade::String)
         if isleaf(tree, clade)
             return uselength ?
