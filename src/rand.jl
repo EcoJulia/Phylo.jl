@@ -279,8 +279,18 @@ determined by the third argument to the constructor `start`:
 function BrownianTrait(tree::AbstractTree, trait::String, start::Number = 0.0;
                        σ² = missing, σ = missing, f::Function = identity)
 
-Note that when `Unitful` is being used, either here or in branch
-lengths, `σ`/`σ²` keyword argument units must be appropriate. The final keyword argument, `f`, is a function to transform the evolved gaussian trait into its true value. By default this is the identity function, but can, for instance, be `abs` to force a positive value on the trait, or more complex functions as required, such as a transformation to turn a continuous variable into a discrete trait
+`σ²` is the variance the trait gains per unit of branch length, and `σ` is its
+square root. If both are given, `σ` is used; if neither, the variance is one per
+unit of branch length. With units, `σ²` is in the trait's units squared per unit
+of branch length, such as `mm^2/Myr` for a trait in mm on a tree in Myr, and `σ`
+in `mm/Myr^(1/2)`. The constructor checks that the dimensions of the trait,
+`σ` and the branch lengths combine, and converts between compatible units.
+
+The final keyword argument, `f`, is a function to transform the evolved gaussian
+trait into its true value. By default this is the identity function, but can,
+for instance, be `abs` to force a positive value on the trait, or more complex
+functions as required, such as a transformation to turn a continuous variable
+into a discrete trait.
 """
 struct BrownianTrait{T <: AbstractTree, N <: Number} <:
        Sampleable{Univariate, EvolvedTrait{T}}
@@ -333,6 +343,12 @@ function BrownianTrait(tree::T, trait::String, start::N = 0.0;
     end
 end
 
+# A branch length at the numeric precision of the trait type `N`, keeping the
+# length's own units, which can differ from the trait's
+function _traitlength(::Type{N}, len) where {N <: Number}
+    return numtype(N)(ustrip(len)) * unit(len)
+end
+
 function rand!(rng::AbstractRNG,
                bm::BrownianTrait{TREE, N},
                tree::TREE) where {TREE <: AbstractTree, N <: Number}
@@ -351,7 +367,8 @@ function rand!(rng::AbstractRNG,
             prt = src(tree, inb)
             previous = use_dict ? trait[prt] :
                        getnodedata(tree, prt, bm.trait)
-            value = bm._rand(rng, previous, N(getlength(tree, inb)))
+            value = bm._rand(rng, previous,
+                             _traitlength(N, getlength(tree, inb)))
             if use_dict
                 trait[node] = value
                 setnodedata!(tree, node, bm.trait, bm.f(value))
@@ -376,7 +393,8 @@ function rand(rng::AbstractRNG,
             inb = getinbound(bm.tree, node)
             prt = src(bm.tree, inb)
             previous = untrait[prt]
-            value = bm._rand(rng, previous, N(getlength(bm.tree, inb)))
+            value = bm._rand(rng, previous,
+                             _traitlength(N, getlength(bm.tree, inb)))
             untrait[node] = value
             traitbyname[getnodename(bm.tree, node)] = bm.f(value)
         end
