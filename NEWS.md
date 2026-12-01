@@ -9,6 +9,7 @@
   - Add `vcv()`, the phylogenetic variance-covariance matrix of the leaves
   - Speed up `nodeheights()` and `heightstoroot()` (one pass over the tree, writing each height once)
   - Heights and distances keep the units of branch lengths with units, and `Ultrametric` takes a height in any unit
+  - Plot trees whose branch lengths have units, with a scale bar showing the unit (the `scalebar` keyword)
   - Breaking: `nodeheights()`, `heightstoroot()`, `distances()` and `vcv()` return DimensionalData `DimArray`s, not `AxisArray`s, so index them by name with `At`, as in `nodeheights(tree)[At("A")]`
 - v0.5.4
   - Use ResearchSoftwareMetadata package
