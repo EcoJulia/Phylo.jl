@@ -220,12 +220,16 @@ include("inference.jl")
 export estimaterates, TraitTree, traitdata, threepoint!
 
 """
-    sort!(::AbstractTree; uselength = [if available], rev = false)
+    sort!(tree::AbstractTree; uselength = [if available], rev = false)
 
-Sorts the branches descending from each node by total number of descendants
-(or branch length is `uselength = true`). This creates a clearer tree for
-plotting. The process is also called "ladderizing" the tree. Use `rev = true`
-to reverse the sorting order.
+Order the children of each node of a rooted `tree`, to make it clearer to plot.
+Other packages call this "ladderizing" a tree. With `uselength = true`, order
+the children by the longest path from the node down to a leaf through each
+child. With `uselength = false`, order them by the number of nodes in each
+child's clade. `uselength` is `true` by default when every branch has a length.
+The smallest comes first, or the largest with `rev = true`. Only a `LinkTree`
+or a `RecursiveTree` is reordered: a tree of another type is returned
+unchanged. Return `tree`.
 """
 function Base.sort!(tree::T;
                     uselength = all(haslength.(Ref(tree), getbranches(tree))),
@@ -266,9 +270,10 @@ function Base.sort!(tree::T;
 end
 
 """
-    sort(::AbstractTree; uselength = [if available], rev = false)
+    sort(tree::AbstractTree; uselength = [if available], rev = false)
 
-Copies a tree and sorts its branches. See `sort!` for further details.
+Return a copy of `tree` with the children of each node ordered, leaving `tree`
+unchanged. See `sort!` for the keywords.
 """
 function Base.sort(tree::AbstractTree;
                    uselength = all(haslength.(Ref(tree), getbranches(tree))),
