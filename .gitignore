@@ -4,3 +4,6 @@
 /Manifest.toml
 test/Manifest.toml
 docs/Manifest.toml
+Data/.gbif_credentials.jl
+*.csv
+Manifest.toml
