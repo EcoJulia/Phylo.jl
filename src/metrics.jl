@@ -107,7 +107,8 @@ function distances(tree::AbstractTree)
     if _hasalllengths(tree)
         shared = _sharedpaths(tree, names)
         h = diag(shared)
-        return DimArray(h .+ h' .- 2 .* shared, _leafpairdims(names))
+        shared .= h .+ h' .- 2 .* shared
+        return DimArray(shared, _leafpairdims(names))
     end
     return DimArray([distance(tree, li, lj) for li in leaves, lj in leaves],
                     _leafpairdims(names))
