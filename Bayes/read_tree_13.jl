@@ -13,7 +13,7 @@ df = DataFrame(CSV.File("Data/Myrtaceae.csv"))
 
 # read new tree
 const tree::TraitTree{13} = open(f -> parsenewick(f, TraitTree{13}),
-                                   "Data/Qian2016.tree");
+                                 "Data/Qian2016.tree");
 
 # remove missing species from dataframe
 dropmissing!(df, :species)
@@ -23,7 +23,7 @@ df.species = replace.(df.species, " " => "_")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(tree), df.species)
-keeptips!(tree, keep)                                  
+keeptips!(tree, keep)
 filter!(:species => x -> x ∈ keep, df)
 
 # get mean data for trait value
@@ -60,14 +60,65 @@ swvl4 = (dat.swvl4 .- mean(dat.swvl4)) ./ std(dat.swvl4)
 ssr = (dat.ssr .- mean(dat.ssr)) ./ std(dat.ssr)
 tp = (dat.tp .- mean(dat.tp)) ./ std(dat.tp)
 
-data = DataFrame(species = keep, tmin = tmin, tmax = tmax, trng = trng, stl1 = stl1, stl2 = stl2, stl3 = stl3, stl4 = stl4, swvl1 = swvl1, swvl2 = swvl2, swvl3 = swvl3, swvl4 = swvl4, ssr = ssr, tp = tp)
+data = DataFrame(species = keep, tmin = tmin, tmax = tmax, trng = trng,
+                 stl1 = stl1, stl2 = stl2, stl3 = stl3, stl4 = stl4,
+                 swvl1 = swvl1, swvl2 = swvl2, swvl3 = swvl3, swvl4 = swvl4,
+                 ssr = ssr, tp = tp)
 
 # add the trait data to the tree
 for i in eachrow(data)
-    setnodedata!(tree, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax", "trng", "stl1", "stl2", "stl3", "stl4", "swvl1", "swvl2", "swvl3", "swvl4", "ssr", "tp"], [i.tmin, i.tmax, i.trng, i.stl1, i.stl2, i.stl3, i.stl4, i.swvl1, i.swvl2, i.swvl3, i.swvl4, i.ssr, i.tp]))
+    setnodedata!(tree, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 [
+                                     "tmin",
+                                     "tmax",
+                                     "trng",
+                                     "stl1",
+                                     "stl2",
+                                     "stl3",
+                                     "stl4",
+                                     "swvl1",
+                                     "swvl2",
+                                     "swvl3",
+                                     "swvl4",
+                                     "ssr",
+                                     "tp"
+                                 ],
+                                 [
+                                     i.tmin,
+                                     i.tmax,
+                                     i.trng,
+                                     i.stl1,
+                                     i.stl2,
+                                     i.stl3,
+                                     i.stl4,
+                                     i.swvl1,
+                                     i.swvl2,
+                                     i.swvl3,
+                                     i.swvl4,
+                                     i.ssr,
+                                     i.tp
+                                 ]))
 end
 
-trait = ["tmin", "tmax", "trng", "stl1", "stl2", "stl3", "stl4", "swvl1", "swvl2", "swvl3", "swvl4", "ssr", "tp"]
+trait = [
+    "tmin",
+    "tmax",
+    "trng",
+    "stl1",
+    "stl2",
+    "stl3",
+    "stl4",
+    "swvl1",
+    "swvl2",
+    "swvl3",
+    "swvl4",
+    "ssr",
+    "tp"
+]
 nodes = getnodes(tree, postorder)
 
 # add lengths to tree

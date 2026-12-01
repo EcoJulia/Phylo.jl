@@ -37,8 +37,7 @@ function traitdata(::Type{T}, name::Vector{String}, value::AbstractArray,
     return TraitData{T, length(name)}(name, value, T(t), T(NaN), T(NaN),
                                       fill(T(NaN), length(name)), T(NaN),
                                       fill(T(NaN), length(name)), T(NaN),
-                                      fill(NaN, length(name), length(name)), 
-                                      )
+                                      fill(NaN, length(name), length(name)))
 end
 
 function TraitData{T, NTraits}() where {T <: Number, NTraits}
@@ -173,9 +172,9 @@ function estimaterates!(tree::T, trait::Vector{String},
     nd = getnodedata(tree, nN)
 
     betahat = inv(nd.xx) * nd.Q
-    sigmahat = ((nd.yy .- 2 * nd.Q * betahat' .+ betahat * nd.xx * betahat') ./n)
+    sigmahat = ((nd.yy .- 2 * nd.Q * betahat' .+ betahat * nd.xx * betahat') ./
+                n)
 
-    
     while any(i -> i < 0, diag(sigmahat))
         leaves = getleaves(tree, postorder)
         for leaf in leaves
@@ -186,11 +185,12 @@ function estimaterates!(tree::T, trait::Vector{String},
         threepoint!(tree, trait, nodes)
         sigmahat = nd.yy / n
     end
-    
+
     k = length(trait)
 
     negloglik = (1.0 / 2.0) *
-                (n * k * log(2π) + k * nd.logV + k * n + n * log(abs(det(sigmahat))))
+                (n * k * log(2π) + k * nd.logV + k * n +
+                 n * log(abs(det(sigmahat))))
 
     return betahat, sigmahat, negloglik, lambda # only return lambda if used
 end
@@ -266,7 +266,8 @@ function tooptimise(lambda::Vector{Float64}, tree::T, nodes::Vector{N},
     nd = getnodedata(tree, nN)
 
     betahat = inv(nd.xx) * nd.Q
-    sigmahat = ((nd.yy .- 2 * nd.Q * betahat' .+ betahat * nd.xx * betahat') ./n)
+    sigmahat = ((nd.yy .- 2 * nd.Q * betahat' .+ betahat * nd.xx * betahat') ./
+                n)
 
     # with small numbers floating point errors may occur, if they do this should fix
     while any(i -> i < 0, sigmahat)
@@ -279,7 +280,6 @@ function tooptimise(lambda::Vector{Float64}, tree::T, nodes::Vector{N},
         threepoint!(tree, trait, nodes)
         sigmahat = nd.yy / n
     end
-    
 
     negloglik = (1.0 / 2.0) *
                 (n * log(2π) .+ nd.logV + n + n * log(det(sigmahat)))

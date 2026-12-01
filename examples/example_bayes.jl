@@ -13,7 +13,6 @@ using ForwardDiff
 using DynamicPPL
 using PDMats
 
-
 # set seed
 Random.seed!(678)
 
@@ -29,22 +28,22 @@ end
     return nothing
 end
 
-@model function βσ_threepoint(tree, z) 
+@model function βσ_threepoint(tree, z)
     @submodel β, σ = βσ()
-    z ~ Phylo.MyDist2(σ, β, tree) 
+    z ~ Phylo.MyDist2(σ, β, tree)
     return nothing
 end
 
-@model function βσλ_threepoint(tree, z, upper = 1.0) 
+@model function βσλ_threepoint(tree, z, upper = 1.0)
     @submodel β, σ = βσ()
     λ ~ Uniform(0.0, 1.0)
     z ~ Phylo.MyDist3(σ, β, λ, tree)
     return nothing
 end
 
-@model function βσ_multthreepoint(tree, z) 
+@model function βσ_multthreepoint(tree, z)
     @submodel β, σ = βσ_mult()
-    z ~ Phylo.MyDist4(σ, β, tree) 
+    z ~ Phylo.MyDist4(σ, β, tree)
     return nothing
 end
 
@@ -148,8 +147,6 @@ function gen_βσλ_threepoint(::Type{T}, n_tips) where {T}
     return βσλ_threepoint(tree, z)
 end
 
-
-
 # number of tips on the tree
 n_tips = 200
 n_samples = 10_000
@@ -173,8 +170,6 @@ spl = sample(tplmodel, HMC(0.01, 5), n_samples) # add initial_params
 plot(spl[:β])
 plot(spl[:σ])
 plot(spl[:λ])
-
-
 
 #Testing for scaling
 
@@ -219,8 +214,6 @@ spl7 = sample(tpmodel7, HMC(0.01, 5), n_samples)
 tpmodel8 = gen_βσ_threepoint(TraitTree{1}, 10_000);
 spl8 = sample(tpmodel8, HMC(0.01, 5), n_samples)
 #6191.94s
-
-
 
 # with signal 
 

@@ -18,14 +18,12 @@ using RCall
 using PhyloNetworks
 using StatsModels
 
-
 Random.seed!(1234)
 
 # Compare Phylo against phylolm and PhyloNetworks on a tree with uniform random tips
 # Load the hummingbirds tree from test
 const jtree::TraitTree{1} = open(f -> parsenewick(f, TraitTree{1}),
                                  "test/hummingbirds.tree")
-
 
 # Create dataframe with leafnames and random trait values
 species = getleaves(jtree)
@@ -37,7 +35,12 @@ rdat = DataFrame(species = speciesnames, data = data);
 
 # add the data to the tree
 for i in eachrow(rdat)
-    setnodedata!(jtree, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["trait"], [i.data]))
+    setnodedata!(jtree, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}}, ["trait"],
+                                 [i.data]))
 end
 
 # run inference
@@ -127,8 +130,12 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(jtree, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(jtree, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
 
 # run inference
@@ -228,7 +235,12 @@ dat = combine(gdf,
 
 # add the data for tmin to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tp"], [i.tp]))
+    setnodedata!(bigtree, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}}, ["tp"],
+                                 [i.tp]))
 end
 
 # run inference
@@ -315,13 +327,17 @@ data3 = 1000 .* rand(length(species))
 # create dataframe
 speciesnames = getleafnames(multtree);
 rdat = DataFrame(species = speciesnames, data1 = data1, data2 = data2);
-rdat2 = DataFrame(species = speciesnames, data1 = data1, data2 = data2, data3 = data3);
+rdat2 = DataFrame(species = speciesnames, data1 = data1, data2 = data2,
+                  data3 = data3);
 
 # add the data to the tree
 for i in eachrow(rdat)
     setnodedata!(multtree, i.species,
-                 Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                 ["trait1", "trait2"], [i.data1, i.data2]))
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait1", "trait2"], [i.data1, i.data2]))
 end
 
 # run inference
@@ -397,8 +413,11 @@ rdat = DataFrame(species = leafnames, data1 = traitvector1,
 # add data to the tree
 for i in eachrow(rdat)
     setnodedata!(multtree2, i.species,
-                 Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}},
-                 ["trait1", "trait2"], [i.data1, i.data2]))
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait1", "trait2"], [i.data1, i.data2]))
 end
 
 # run inference
@@ -413,11 +432,9 @@ estimaterates(multtree2, ["trait1", "trait2"], lambda = 0.1)
 # check inference run time
 @benchmark estimaterates(multtree2, ["trait1", "trait2"], lambda = 0.1)
 
-
-
 #multiple traits, one uniform, one BM
 const multtree3::TraitTree{2} = open(f -> parsenewick(f, TraitTree{2}),
-                                    "test/hummingbirds.tree")
+                                     "test/hummingbirds.tree")
 
 # load leafnames and generate uniform random trait values
 species = getleaves(multtree3)
@@ -442,14 +459,15 @@ rdat = DataFrame(species = leafnames, data1 = data1,
 # add data to the tree
 for i in eachrow(rdat)
     setnodedata!(multtree3, i.species,
-                 Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}},
-                 ["trait1", "trait2"], [i.data1, i.data2]))
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait1", "trait2"], [i.data1, i.data2]))
 end
 
 # run inference
 estimaterates(multtree3, ["trait1", "trait2"])
-
-
 
 # Preform inference on multiple traits using real world data
 # load the tree
@@ -492,8 +510,11 @@ dat = combine(gdf,
 # add the data for tmin to the tree
 for i in eachrow(dat)
     setnodedata!(multtree3, i.species,
-                 Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}},
-                 ["tmin", "tmax"], [i.tmin, i.tmax]))
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["tmin", "tmax"], [i.tmin, i.tmax]))
 end
 
 # run inference

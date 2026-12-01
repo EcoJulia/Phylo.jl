@@ -13,7 +13,7 @@ df = DataFrame(CSV.File("Data/Myrtaceae.csv"))
 
 # read new tree
 const tree::TraitTree{1} = open(f -> parsenewick(f, TraitTree{1}),
-                                   "Data/Qian2016.tree");
+                                "Data/Qian2016.tree");
 
 # remove missing species from dataframe
 dropmissing!(df, :species)
@@ -23,7 +23,7 @@ df.species = replace.(df.species, " " => "_")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(tree), df.species)
-keeptips!(tree, keep)                                  
+keeptips!(tree, keep)
 filter!(:species => x -> x ∈ keep, df)
 
 trait = ["tmin"]
@@ -45,10 +45,9 @@ end
 # add leaf numbers to dataframe
 leaves = getleafnames(tree, postorder)
 
-df.leafnumber = 
-indexin(df.species, leaves)
+df.leafnumber = indexin(df.species, leaves)
 
-data = DataFrame(species = df.species, tmin = df.tmin, leafnumber = df.leafnumber)
+data = DataFrame(species = df.species, tmin = df.tmin,
+                 leafnumber = df.leafnumber)
 
 data[data.leafnumber .== nothing, :]
-

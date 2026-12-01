@@ -50,7 +50,12 @@ dat = combine(gdf,
 
 # add the data for tmin to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin"], [i.tmin]))
+    setnodedata!(bigtree, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}}, ["tmin"],
+                                 [i.tmin]))
 end
 
 # trait needs to be a vector of trait names, used for functions later
@@ -76,8 +81,7 @@ z1 = dat.tmin
 # 2 trait tree
 # load the tree
 const bigtree2::TraitTree{2} = open(f -> parsenewick(f, TraitTree{2}),
-                                   "Data/Qian2016.tree")
-
+                                    "Data/Qian2016.tree")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(bigtree2), df.species)
@@ -85,7 +89,12 @@ keeptips!(bigtree2, keep)
 
 # add the data for tmin and tmax to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree2, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax"], [i.tmin, i.tmax]))
+    setnodedata!(bigtree2, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["tmin", "tmax"], [i.tmin, i.tmax]))
 end
 
 # trait needs to be a vector of trait names, used for functions later
@@ -105,7 +114,6 @@ for node in nodes
     end
 end
 
-
 leaves = getleafnames(bigtree2)
 zvec = [getnodedata(bigtree2, leaf).value for leaf in leaves]
 z2 = reduce(vcat, zvec)
@@ -113,8 +121,7 @@ z2 = reduce(vcat, zvec)
 # 3 trait tree
 # load the tree
 const bigtree3::TraitTree{3} = open(f -> parsenewick(f, TraitTree{3}),
-                                   "Data/Qian2016.tree")
-
+                                    "Data/Qian2016.tree")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(bigtree3), df.species)
@@ -122,7 +129,13 @@ keeptips!(bigtree3, keep)
 
 # add the data for tmin and tmax to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree3, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax", "trng"], [i.tmin, i.tmax, i.trng]))
+    setnodedata!(bigtree3, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["tmin", "tmax", "trng"],
+                                 [i.tmin, i.tmax, i.trng]))
 end
 
 # trait needs to be a vector of trait names, used for functions later
@@ -142,7 +155,6 @@ for node in nodes
     end
 end
 
-
 leaves = getleafnames(bigtree3)
 zvec = [getnodedata(bigtree3, leaf).value for leaf in leaves]
 z3 = reduce(vcat, zvec)
@@ -150,8 +162,7 @@ z3 = reduce(vcat, zvec)
 # 4 trait tree
 # load the tree
 const bigtree4::TraitTree{4} = open(f -> parsenewick(f, TraitTree{4}),
-                                   "Data/Qian2016.tree")
-
+                                    "Data/Qian2016.tree")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(bigtree4), df.species)
@@ -159,7 +170,13 @@ keeptips!(bigtree4, keep)
 
 # add the data for tmin and tmax to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree4, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax", "trng", "stl1"], [i.tmin, i.tmax, i.trng, i.stl1]))
+    setnodedata!(bigtree4, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["tmin", "tmax", "trng", "stl1"],
+                                 [i.tmin, i.tmax, i.trng, i.stl1]))
 end
 
 # trait needs to be a vector of trait names, used for functions later
@@ -179,7 +196,6 @@ for node in nodes
     end
 end
 
-
 leaves = getleafnames(bigtree4)
 zvec = [getnodedata(bigtree4, leaf).value for leaf in leaves]
 z4 = reduce(vcat, zvec)
@@ -187,8 +203,7 @@ z4 = reduce(vcat, zvec)
 # 5 trait tree
 # load the tree
 const bigtree5::TraitTree{5} = open(f -> parsenewick(f, TraitTree{5}),
-                                   "Data/Qian2016.tree")
-
+                                    "Data/Qian2016.tree")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(bigtree5), df.species)
@@ -196,7 +211,13 @@ keeptips!(bigtree5, keep)
 
 # add the data for tmin and tmax to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree5, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax", "trng", "stl1", "stl2"], [i.tmin, i.tmax, i.trng, i.stl1, i.stl2]))
+    setnodedata!(bigtree5, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["tmin", "tmax", "trng", "stl1", "stl2"],
+                                 [i.tmin, i.tmax, i.trng, i.stl1, i.stl2]))
 end
 
 # trait needs to be a vector of trait names, used for functions later
@@ -216,7 +237,6 @@ for node in nodes
     end
 end
 
-
 leaves = getleafnames(bigtree5)
 zvec = [getnodedata(bigtree5, leaf).value for leaf in leaves]
 z5 = reduce(vcat, zvec)
@@ -224,8 +244,7 @@ z5 = reduce(vcat, zvec)
 # All trait tree
 # load the tree
 const bigtree13::TraitTree{13} = open(f -> parsenewick(f, TraitTree{13}),
-                                   "Data/Qian2016.tree")
-
+                                      "Data/Qian2016.tree")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(bigtree13), df.species)
@@ -233,11 +252,59 @@ keeptips!(bigtree13, keep)
 
 # add the data for tmin and tmax to the tree
 for i in eachrow(dat)
-    setnodedata!(bigtree13, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax", "trng", "stl1", "stl2", "stl3", "stl4", "swvl1", "swvl2", "swvl3", "swvl4", "ssr", "tp"], [i.tmin, i.tmax, i.trng, i.stl1, i.stl2, i.stl3, i.stl4, i.swvl1, i.swvl2, i.swvl3, i.swvl4, i.ssr, i.tp]))
+    setnodedata!(bigtree13, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 [
+                                     "tmin",
+                                     "tmax",
+                                     "trng",
+                                     "stl1",
+                                     "stl2",
+                                     "stl3",
+                                     "stl4",
+                                     "swvl1",
+                                     "swvl2",
+                                     "swvl3",
+                                     "swvl4",
+                                     "ssr",
+                                     "tp"
+                                 ],
+                                 [
+                                     i.tmin,
+                                     i.tmax,
+                                     i.trng,
+                                     i.stl1,
+                                     i.stl2,
+                                     i.stl3,
+                                     i.stl4,
+                                     i.swvl1,
+                                     i.swvl2,
+                                     i.swvl3,
+                                     i.swvl4,
+                                     i.ssr,
+                                     i.tp
+                                 ]))
 end
 
 # trait needs to be a vector of trait names, used for functions later
-trait = ["tmin", "tmax", "trng", "stl1", "stl2", "stl3", "stl4", "swvl1", "swvl2", "swvl3", "swvl4", "ssr", "tp"]
+trait = [
+    "tmin",
+    "tmax",
+    "trng",
+    "stl1",
+    "stl2",
+    "stl3",
+    "stl4",
+    "swvl1",
+    "swvl2",
+    "swvl3",
+    "swvl4",
+    "ssr",
+    "tp"
+]
 nodes = getnodes(bigtree13, postorder)
 
 # add lengths to tree
@@ -252,7 +319,6 @@ for node in nodes
         setnodedata!(bigtree13, node, td)
     end
 end
-
 
 leaves = getleafnames(bigtree13)
 zvec = [getnodedata(bigtree13, leaf).value for leaf in leaves]

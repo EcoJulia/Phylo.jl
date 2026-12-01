@@ -32,10 +32,13 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(tree1, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(tree1, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
-
 
 # set number of tips of the tree
 n_tips = 100
@@ -58,10 +61,13 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(tree2, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(tree2, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
-
 
 # set number of tips of the tree
 n_tips = 1_000
@@ -84,10 +90,13 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(tree3, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(tree3, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
-
 
 # set number of tips of the tree
 n_tips = 10_000
@@ -110,10 +119,13 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(tree4, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(tree4, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
-
 
 # set number of tips of the tree
 n_tips = 50_000
@@ -136,8 +148,12 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(tree5, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(tree5, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
 
 # set number of tips of the tree
@@ -161,8 +177,12 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(tree6, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(tree6, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
 
 # run inference
@@ -199,12 +219,10 @@ end
 @benchmark estimaterates(tree6, ["trait"])
 # 1.746 s
 
-
 # Scalinng for multi trait
 
 # set number of tips of the tree
 n_tips = 10_000
-
 
 # 1 trait
 # generate a tree
@@ -225,8 +243,12 @@ rdat = DataFrame(species = leafnames, data = traitvector)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(multtree1, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait"], [i.data]))
+    setnodedata!(multtree1, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait"], [i.data]))
 end
 
 # 2 traits
@@ -247,12 +269,17 @@ traitvector1 = [bm_trait1[leaf] for leaf in leafnames]
 traitvector2 = [bm_trait2[leaf] for leaf in leafnames]
 
 # Crate dataframe
-rdat = DataFrame(species = leafnames, data1 = traitvector1, data2 = traitvector2)
+rdat = DataFrame(species = leafnames, data1 = traitvector1,
+                 data2 = traitvector2)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(multtree2, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait1", "trait2"], [i.data1, i.data2],))
+    setnodedata!(multtree2, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait1", "trait2"], [i.data1, i.data2]))
 end
 
 # 3 traits
@@ -276,12 +303,18 @@ traitvector2 = [bm_trait2[leaf] for leaf in leafnames]
 traitvector3 = [bm_trait3[leaf] for leaf in leafnames]
 
 # Crate dataframe
-rdat = DataFrame(species = leafnames, data1 = traitvector1, data2 = traitvector2, data3 = traitvector3)
+rdat = DataFrame(species = leafnames, data1 = traitvector1,
+                 data2 = traitvector2, data3 = traitvector3)
 
 # add data to the tree
 for i in eachrow(rdat)
-    setnodedata!(multtree3, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, 
-                    ["trait1", "trait2", "trait3"], [i.data1, i.data2, i.data3],))
+    setnodedata!(multtree3, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["trait1", "trait2", "trait3"],
+                                 [i.data1, i.data2, i.data3]))
 end
 
 # for 1 trait

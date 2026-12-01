@@ -23,27 +23,27 @@ df6.species = replace.(df6.species, " " => "_")
 
 # filter tree to just species we have data for
 keep = intersect(getleafnames(tree6nt), df6.species)
-keeptips!(tree6nt, keep)                                  
+keeptips!(tree6nt, keep)
 filter!(:species => x -> x ∈ keep, df6)
 
 # get mean data for trait value
 gdf = groupby(df6, :species)
 dat6 = combine(gdf,
-              [
-                  :tmin,
-                  :tmax,
-                  :trng,
-                  :stl1,
-                  :stl2,
-                  :stl3,
-                  :stl4,
-                  :swvl1,
-                  :swvl2,
-                  :swvl3,
-                  :swvl4,
-                  :ssr,
-                  :tp
-              ] .=> mean; renamecols = false)
+               [
+                   :tmin,
+                   :tmax,
+                   :trng,
+                   :stl1,
+                   :stl2,
+                   :stl3,
+                   :stl4,
+                   :swvl1,
+                   :swvl2,
+                   :swvl3,
+                   :swvl4,
+                   :ssr,
+                   :tp
+               ] .=> mean; renamecols = false)
 
 #= standardise the data
 tmin = (dat6.tmin .- mean(dat6.tmin)) ./ std(dat6.tmin)
@@ -54,18 +54,25 @@ ssr = (dat6.ssr .- mean(dat6.ssr)) ./ std(dat6.ssr)
 tp = (dat6.tp .- mean(dat6.tp)) ./ std(dat6.tp)
 =#
 
-tmin = dat6.tmin 
+tmin = dat6.tmin
 tmax = dat6.tmax
 stl1 = dat6.stl1
 swvl1 = dat6.swvl1
-ssr = dat6.ssr 
+ssr = dat6.ssr
 tp = dat6.tp
 
-data6 = DataFrame(species = keep, tmin = tmin, tmax = tmax, stl1 = stl1, swvl1 = swvl1, ssr = ssr, tp = tp)
+data6 = DataFrame(species = keep, tmin = tmin, tmax = tmax, stl1 = stl1,
+                  swvl1 = swvl1, ssr = ssr, tp = tp)
 
 # add the trait data to the tree
 for i in eachrow(data6)
-    setnodedata!(tree6nt, i.species, Phylo.traitdata(Union{Float64, ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag, Float64}, Float64, 3}}, ["tmin", "tmax", "stl1", "swvl1", "ssr", "tp"], [i.tmin, i.tmax, i.stl1, i.swvl1, i.ssr, i.tp]))
+    setnodedata!(tree6nt, i.species,
+                 Phylo.traitdata(Union{Float64,
+                                       ForwardDiff.Dual{ForwardDiff.Tag{DynamicPPL.DynamicPPLTag,
+                                                                        Float64},
+                                                        Float64, 3}},
+                                 ["tmin", "tmax", "stl1", "swvl1", "ssr", "tp"],
+                                 [i.tmin, i.tmax, i.stl1, i.swvl1, i.ssr, i.tp]))
 end
 
 trait = ["tmin", "tmax", "stl1", "swvl1", "ssr", "tp"]
