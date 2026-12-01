@@ -7,7 +7,7 @@
     "dateModified": "2026-12-01",
     "datePublished": "2018-08-11",
     "description": "Package for creating and manipulating phylogenies in Julia",
-    "downloadUrl": "https://github.com/EcoJulia/Phylo.jl/archive/refs/tags/v0.6.0.tar.gz",
+    "downloadUrl": "https://github.com/EcoJulia/Phylo.jl/archive/refs/tags/v0.6.1.tar.gz",
     "keywords": [
         "EcoJulia",
         "ecology",
@@ -23,7 +23,7 @@
         "macOS"
     ],
     "programmingLanguage": "julia",
-    "version": "v0.6.0",
+    "version": "v0.6.1",
     "codemeta:contIntegration": {
         "id": "https://github.com/EcoJulia/Phylo.jl/actions/workflows/testing.yaml"
     },

@@ -42,7 +42,9 @@ plot(hummers, treetype = :fan)
 
 Many phylogenies look more aesthetically pleasing if the descendants from each
 node are sorted in order of their size. This is called `ladderize` in some other
-packages.
+packages. When every branch has a length, `sort!` orders the descendants by the
+longest path down to a leaf. With `uselength = false` it orders them by the
+number of nodes in their clades.
 
 ```@example plotting
 sort!(hummers, rev = true)

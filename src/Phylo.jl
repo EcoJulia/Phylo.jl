@@ -219,6 +219,68 @@ export distance, distances, vcv, heighttoroot, heightstoroot
 include("inference.jl")
 export estimaterates, TraitTree, traitdata, threepoint!
 
+"""
+    sort!(tree::AbstractTree; uselength = [if available], rev = false)
+
+Order the children of each node of a rooted `tree`, to make it clearer to plot.
+Other packages call this "ladderizing" a tree. With `uselength = true`, order
+the children by the longest path from the node down to a leaf through each
+child. With `uselength = false`, order them by the number of nodes in each
+child's clade. `uselength` is `true` by default when every branch has a length.
+The smallest comes first, or the largest with `rev = true`. Only a `LinkTree`
+or a `RecursiveTree` is reordered: a tree of another type is returned
+unchanged. Return `tree`.
+"""
+function Base.sort!(tree::T;
+                    uselength = all(haslength.(Ref(tree), getbranches(tree))),
+                    rev = false) where
+    {T <: AbstractTree{OneTree, <:Rooted}}
+    function loc!(clade::String)
+        if isleaf(tree, clade)
+            return uselength ?
+                   zero(nonmissingtype(typeof(getlength(tree,
+                                                        getinbound(tree,
+                                                                   clade))))) :
+                   1.0
+        end
+
+        sizes = uselength ?
+                [getlength(tree, child) +
+                 loc!(getnodename(tree, dst(tree, child)))
+                 for child in getoutbounds(tree, clade)] :
+                map(loc!, getchildren(tree, clade))
+        node = getnode(tree, clade)
+        if T <: LinkTree
+            node.other .= node.other[sortperm(sizes, rev = rev)]
+        elseif T <: RecursiveTree
+            node.conns .= node.conns[sortperm(sizes, rev = rev)]
+        end
+        if uselength
+            return maximum(sizes)
+        else
+            return sum(sizes) + 1.0
+        end
+    end
+
+    for root in getroots(tree)
+        loc!(getnodename(tree, root))
+    end
+
+    return tree
+end
+
+"""
+    sort(tree::AbstractTree; uselength = [if available], rev = false)
+
+Return a copy of `tree` with the children of each node ordered, leaving `tree`
+unchanged. See `sort!` for the keywords.
+"""
+function Base.sort(tree::AbstractTree;
+                   uselength = all(haslength.(Ref(tree), getbranches(tree))),
+                   rev = false)
+    return sort!(deepcopy(tree), uselength = uselength, rev = rev)
+end
+
 # Path into package
 path(path...; dir::String = "test") = joinpath(@__DIR__, "..", dir, path...)
 

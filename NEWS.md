@@ -1,5 +1,8 @@
 # NEWS
 
+- v0.6.1
+  - `sort!()` and `sort()` order the children of each node by the longest path down to a leaf when every branch has a length. Set `uselength = false` to order them by clade size
+  - Bugfix: `sort()` returns a sorted copy and takes `rev`, and `sort!()` sorts below every root
 - v0.6.0
   - Require Julia v1.10 (the LTS) or later
   - Add preliminary inference code
