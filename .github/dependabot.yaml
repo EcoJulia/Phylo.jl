@@ -4,6 +4,12 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # One pull request for all the actions, so their jobs and docs previews
+    # do not run at once
+    groups:
+      all-actions:
+        patterns:
+          - "*"
   - package-ecosystem: "julia"
     directories:
       - "/"

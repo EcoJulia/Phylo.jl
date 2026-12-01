@@ -49,9 +49,9 @@ jobs:
       fail-fast: false
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Set up julia
-      uses: julia-actions/setup-julia@v2
+      uses: julia-actions/setup-julia@v3
       with:
         version: ${{ matrix.julia-version }}
         arch: ${{ matrix.arch }}
@@ -68,7 +68,7 @@ jobs:
         install.packages("phylolm", repos="http://cran.r-project.org")
       shell: R --vanilla --file={0}
     - name: Cache
-      uses: julia-actions/cache@v2
+      uses: julia-actions/cache@v3
     - name: Restore Conda's environment directory
       # The cache restores Conda's package, which records this directory, but not
       # the directory, and Conda (which RCall loads) cannot precompile without it
@@ -84,7 +84,7 @@ jobs:
     - name: Process coverage
       uses: julia-actions/julia-processcoverage@v1
     - name: Codecov
-      uses: codecov/codecov-action@v4
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         verbose: true
