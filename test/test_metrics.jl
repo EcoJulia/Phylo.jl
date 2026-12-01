@@ -3,7 +3,9 @@
 module TestMetrics
 
 using Phylo
+using DataFrames: DataFrame
 using DimensionalData: DimensionalData, At, dims, lookup
+using Random: Xoshiro
 using Unitful
 using Test
 
@@ -49,10 +51,21 @@ end
 
 @testset "distances and vcv" begin
     trees = open(parsenexus, Phylo.path("H1N1.trees"))
-    polytomy = parsenewick("((A:1.0,B:2.0,C:0.5)X:1.0,(D:1.0,E:1.5)Y:2.0)R;")
+    polytomy = "((A:1.0,B:2.0,C:0.5)X:1.0,(D:1.0,E:1.5)Y:2.0)R;"
+    binary = "((A:1.0,B:2.0)X:1.0,((D:1.0,E:1.5)Y:2.0,F:0.25)Z:0.5)R;"
     singlechild = parsenewick("(((A:1.0,B:2.0):0.4)K:0.6,(C:1.0,D:1.5):2.0)R;")
-    for tree in (trees["TREE1"], rand(Nonultrametric(60)),
-        rand(Ultrametric(60)), polytomy, singlechild)
+    # The other families of rooted tree, parsed and drawn
+    BT = BinaryTree{OneRoot, DataFrame, Vector{Float64}}
+    families = (parsenewick(polytomy, Phylo.LTD{OneRoot, Float64}),
+                parsenewick(polytomy,
+                            PolytomousTree{OneRoot, DataFrame,
+                                           Dict{String, Any}}),
+                parsenewick(binary, BinaryRootedTree),
+                parsenewick(binary,
+                            BinaryTree{OneRoot, DataFrame, Dict{String, Any}}),
+                rand(Ultrametric{BT}(30)), rand(Nonultrametric{BT}(30)))
+    for tree in (trees["TREE1"], rand(Nonultrametric(60)), rand(Ultrametric(60)),
+        parsenewick(polytomy), singlechild, families...)
         names = getnodename.(tree, getleaves(tree))
         d = distances(tree)
         V = vcv(tree)
@@ -70,6 +83,8 @@ end
         @test DimensionalData.name(dims(leafheights)) == (:node,)
         @test h ≈ [leafheights[At(name)] for name in names]
         @test d ≈ h .+ h' .- 2 .* V
+        # Both matrices are exactly symmetric
+        @test parent(d) == parent(d)'
         @test parent(V) == parent(V)'
         # Off the diagonal, vcv is the height of the most recent common ancestor
         heights = nodeheights(tree)
@@ -100,6 +115,16 @@ end
     createbranch!(nolengths, r, "C")
     @test isequal(collect(distances(nolengths)), routedistances(nolengths))
     @test_throws ArgumentError vcv(nolengths)
+
+    # Summing routes, as for a tree with many roots, still gives an exactly
+    # symmetric matrix
+    newick = sprint(write, rand(Xoshiro(3), Nonultrametric(50)))
+    for manyroots in (parsenewick(newick, ManyRootTree),
+                      parsenewick(newick, Phylo.LTD{ManyRoots, Float64}))
+        routes = parent(distances(manyroots))
+        @test routes == routes'
+        @test routes ≈ routedistances(manyroots)
+    end
 end
 
 # The same tree, with every branch length multiplied by `u`

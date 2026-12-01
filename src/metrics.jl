@@ -99,7 +99,9 @@ Pairwise distances between all leaf nodes on a tree, as a `DimArray` along
 For a rooted tree whose branches all have lengths, each distance is computed as
 ``d_{ij} = h_i + h_j - 2 h_{\\mathrm{mrca}(i, j)}`` from the leaf heights and the
 shared paths of [`vcv`](@ref), in a single pass over the tree. Other trees fall
-back to summing the branches on the route between each pair of leaves.
+back to summing the branches on the route between each pair of leaves. Either
+way the result is exactly symmetric, so a covariance matrix built from it is
+too.
 """
 function distances(tree::AbstractTree)
     leaves = getleaves(tree)
@@ -110,8 +112,16 @@ function distances(tree::AbstractTree)
         shared .= h .+ h' .- 2 .* shared
         return DimArray(shared, _leafpairdims(names))
     end
-    return DimArray([distance(tree, li, lj) for li in leaves, lj in leaves],
-                    _leafpairdims(names))
+    # Each route is summed once and mirrored: summed in the other direction, a
+    # distance can differ in its last bit
+    L = _lengthtype(typeof(tree))
+    T = all(branch -> haslength(tree, branch), getbranches(tree)) ? L :
+        Union{Missing, L}
+    d = Matrix{T}(undef, length(leaves), length(leaves))
+    for (j, lj) in enumerate(leaves), i in 1:j
+        d[i, j] = d[j, i] = distance(tree, leaves[i], lj)
+    end
+    return DimArray(d, _leafpairdims(names))
 end
 
 """
