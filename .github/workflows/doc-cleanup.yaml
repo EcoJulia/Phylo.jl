@@ -6,10 +6,13 @@ on:
 
 jobs:
   doc-preview-cleanup:
+    permissions:
+      # pushing to gh-pages, which a run Dependabot starts cannot do without it
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: gh-pages
       - name: Delete preview and history + push changes

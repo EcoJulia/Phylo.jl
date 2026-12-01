@@ -64,8 +64,10 @@ nodeiter(tree::T) where {T <: AbstractTree} = NodeIterator{T}(tree, nothing)
 Returns an iterator over the nodes of any tree, where the
 `AbstractNode` is filtered by the function `filterfn`.
 """
-nodefilter(filterfn::Function, tree::T) where {T <: AbstractTree} = NodeIterator{T}(tree,
-                                                                                    filterfn)
+function nodefilter(filterfn::Function, tree::T) where {T <: AbstractTree}
+    return NodeIterator{T}(tree,
+                           filterfn)
+end
 
 eltype(ni::NodeIterator{T}) where {T <: AbstractTree} = nodetype(T)
 
@@ -84,8 +86,10 @@ end
 
 Returns an iterator over the names of the nodes of any tree.
 """
-nodenameiter(tree::T) where {T <: AbstractTree} = NodeNameIterator{T}(tree,
-                                                                      nothing)
+function nodenameiter(tree::T) where {T <: AbstractTree}
+    return NodeNameIterator{T}(tree,
+                               nothing)
+end
 
 """
     nodenamefilter(filterfn::Function, tree::AbstractTree)
@@ -93,8 +97,10 @@ nodenameiter(tree::T) where {T <: AbstractTree} = NodeNameIterator{T}(tree,
 Returns an iterator over the nodenames of any tree, where the
 `AbstractNode` itself is filtered by the function `filterfn`.
 """
-nodenamefilter(filterfn::Function, tree::T) where {T <: AbstractTree} = NodeNameIterator{T}(tree,
-                                                                                            filterfn)
+function nodenamefilter(filterfn::Function, tree::T) where {T <: AbstractTree}
+    return NodeNameIterator{T}(tree,
+                               filterfn)
+end
 
 eltype(ni::NodeNameIterator{T}) where {T <: AbstractTree} = nodenametype(T)
 
@@ -121,8 +127,10 @@ branchiter(tree::T) where {T <: AbstractTree} = BranchIterator{T}(tree, nothing)
 Returns an iterator over the branches of any tree, where the
 `AbstractBranch` is filtered by the function `filterfn`.
 """
-branchfilter(filterfn::Function, tree::T) where {T <: AbstractTree} = BranchIterator{T}(tree,
-                                                                                        filterfn)
+function branchfilter(filterfn::Function, tree::T) where {T <: AbstractTree}
+    return BranchIterator{T}(tree,
+                             filterfn)
+end
 
 eltype(bi::BranchIterator{T}) where {T <: AbstractTree} = branchtype(T)
 
@@ -141,8 +149,10 @@ end
 
 Returns an iterator over the names of branches of any tree.
 """
-branchnameiter(tree::T) where {T <: AbstractTree} = BranchNameIterator{T}(tree,
-                                                                          nothing)
+function branchnameiter(tree::T) where {T <: AbstractTree}
+    return BranchNameIterator{T}(tree,
+                                 nothing)
+end
 
 """
     branchnamefilter(filterfn::Function, tree::AbstractTree)
@@ -150,8 +160,10 @@ branchnameiter(tree::T) where {T <: AbstractTree} = BranchNameIterator{T}(tree,
 Returns an iterator over the names of the branches of any tree, where
 the `AbstractBranch` is filtered by the function `filterfn`.
 """
-branchnamefilter(filterfn::Function, tree::T) where {T <: AbstractTree} = BranchNameIterator{T}(tree,
-                                                                                                filterfn)
+function branchnamefilter(filterfn::Function, tree::T) where {T <: AbstractTree}
+    return BranchNameIterator{T}(tree,
+                                 filterfn)
+end
 
 eltype(bi::BranchNameIterator{T}) where {T <: AbstractTree} = branchnametype(T)
 

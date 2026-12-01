@@ -34,7 +34,10 @@ nodenametype(::Type{E}) where {RT, NL, E <: AbstractElt{RT, NL}} = NL
 
 Returns type of nodes from a tree type.
 """
-nodetype(::Type{T}) where {TT, RT, NL, NT, T <: AbstractTree{TT, RT, NL, NT}} = NT
+function nodetype(::Type{T}) where {TT, RT, NL, NT,
+                                    T <: AbstractTree{TT, RT, NL, NT}}
+    return NT
+end
 
 """
     branchnametype(::AbstractTree)
@@ -49,8 +52,10 @@ branchnametype(::Type{<:AbstractElt}) = Int
 
 Returns type of branches from a tree type.
 """
-branchtype(::Type{T}) where {TT, RT, NL, NT, BT <: AbstractElt,
-T <: AbstractTree{TT, RT, NL, NT, BT}} = BT
+function branchtype(::Type{T}) where {TT, RT, NL, NT, BT <: AbstractElt,
+                                      T <: AbstractTree{TT, RT, NL, NT, BT}}
+    return BT
+end
 
 """
     treenametype(::Type{AbstractTree})
@@ -320,8 +325,8 @@ function createbranch! end
 @traitfn function createbranch!(tree::T, src::N1, dst::N2, len = missing;
                                 name = missing,
                                 data = missing) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N1, N2;
-                   !MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N1, N2;
+     !MatchNodeTypes{T, N1, N2}}
     _hasnode(tree, src) ||
         error("Tree does not have an available source node - $src")
     _hasnode(tree, dst) ||
@@ -344,8 +349,8 @@ end
 @traitfn function createbranch!(tree::T, src::N1, dst::N2, len = missing;
                                 name = missing,
                                 data = missing) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N1,
-                   N2; MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N1,
+     N2; MatchNodeTypes{T, N1, N2}}
     _hasnode(tree, src) ||
         error("Tree does not have an available source node - $src")
     _hasnode(tree, dst) ||
@@ -366,8 +371,8 @@ end
 @traitfn function createbranch!(tree::T, src::N1, dst::N2, len = missing;
                                 name = missing,
                                 data = missing) where
-                  {T <: AbstractTree{OneTree, Unrooted}, N1, N2;
-                   !MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree, Unrooted}, N1, N2;
+     !MatchNodeTypes{T, N1, N2}}
     _hasnode(tree, src) ||
         error("Tree does not have an available source node - $src")
     _hasnode(tree, dst) ||
@@ -391,8 +396,8 @@ end
                                 src::N1, dst::N2, len = missing;
                                 name = missing,
                                 data = missing) where
-                  {T <: AbstractTree{OneTree, Unrooted}, N1,
-                   N2; MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree, Unrooted}, N1,
+     N2; MatchNodeTypes{T, N1, N2}}
     _hasnode(tree, src) ||
         error("Tree does not have an available source node - $src")
     _hasnode(tree, dst) ||
@@ -421,14 +426,14 @@ Delete the branch `branch` from `tree`, or branch connecting `src` node to
 function deletebranch! end
 @traitfn function deletebranch!(tree::T,
                                 branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) ||
         error("Tree does not have a branch $branch")
     return _deletebranch!(tree, getbranch(tree, branch))
 end
 @traitfn function deletebranch!(tree::T,
                                 branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) ||
         error("Tree does not have a branch called " *
               "$(_getbranchname(tree, branch))")
@@ -436,8 +441,8 @@ end
 end
 @traitfn function deletebranch!(tree::T, src::N1,
                                 dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1,
-                   N2; !MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree}, N1,
+     N2; !MatchNodeTypes{T, N1, N2}}
     hasbranch(tree, src, dst) ||
         error("Tree does not have a branch between " *
               "$(_getnodename(tree, src)) and $(_getnodename(tree, dst))")
@@ -447,8 +452,8 @@ end
 end
 @traitfn function deletebranch!(tree::T, src::N1,
                                 dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
-                                                                      N2}}
+    {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
+                                                        N2}}
     hasbranch(tree, src, dst) ||
         error("Tree does not have a branch between " *
               "$(_getnodename(tree, src)) and $(_getnodename(tree, dst))")
@@ -486,8 +491,8 @@ function createnodes!(tree::AbstractTree{OneTree, RT, NL, N, B},
 end
 @traitfn function createnodes!(tree::T,
                                nodedata::NDS) where
-                  {RT, NL, N, B, T <: AbstractTree{OneTree, RT, NL, N, B},
-                   ND, NDS <: Dict{NL, ND}; HoldsNodeData{T, ND}}
+    {RT, NL, N, B, T <: AbstractTree{OneTree, RT, NL, N, B},
+     ND, NDS <: Dict{NL, ND}; HoldsNodeData{T, ND}}
     here = [name for name in keys(nodedata) if _hasnode(tree, name)]
     isempty(here) || error("Nodes $here already present in tree")
     return [_createnode!(tree, info.first, info.second) for info in nodedata]
@@ -501,14 +506,14 @@ Delete a node (or a name) from a tree
 function deletenode! end
 @traitfn function deletenode!(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree}, N; !MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; !MatchNodeType{T, N}}
     return deletenode!(tree,
                        getnode(tree,
                                node))
 end
 @traitfn function deletenode!(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Tree does not have this node")
     return _deletenode!(tree, node)
 end
@@ -550,13 +555,13 @@ Returns the node name associated with a node from a tree.
 function getnodename end
 @traitfn function getnodename(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree}, N; !MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; !MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getnodename(tree, getnode(tree, node))
 end
 @traitfn function getnodename(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getnodename(tree, node)
 end
@@ -570,19 +575,19 @@ Does `tree` have a branch `branch` or a branch from `source` to `dest`?
 function hasbranch end
 @traitfn function hasbranch(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     return _hasbranch(tree, branch)
 end
 @traitfn function hasbranch(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     return _hasbranch(tree,
                       _getbranch(tree, branch))
 end
 @traitfn function hasbranch(tree::T, src::N1,
                             dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1,
-                   N2; !MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree}, N1,
+     N2; !MatchNodeTypes{T, N1, N2}}
     return hasnode(tree, src) &&
            hasnode(tree, dst) &&
            _hasbranch(tree, _getnode(tree, src),
@@ -606,27 +611,27 @@ Returns a branch from a tree by name or by source and destination node.
 function getbranch end
 @traitfn function getbranch(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getbranch(tree, branch)
 end
 @traitfn function getbranch(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return branch
 end
 @traitfn function getbranch(tree::T, src::N1,
                             dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1,
-                   N2; !MatchNodeTypes{T, N1, N2}}
+    {T <: AbstractTree{OneTree}, N1,
+     N2; !MatchNodeTypes{T, N1, N2}}
     return getbranch(tree, getnode(tree, src),
                      getnode(tree, dst))
 end
 @traitfn function getbranch(tree::T, src::N1,
                             dst::N2) where
-                  {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
-                                                                      N2}}
+    {T <: AbstractTree{OneTree}, N1, N2; MatchNodeTypes{T, N1,
+                                                        N2}}
     return hasnode(tree, src) &&
            hasnode(tree, dst) &&
            _getbranch(tree, src, dst)
@@ -642,19 +647,19 @@ the tree.
 function getbranchname end
 @traitfn function getbranchname(tree::T,
                                 branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getbranchname(tree, branch)
 end
 @traitfn function getbranchname(tree::T,
                                 branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getbranchname(tree, branch)
 end
 @traitfn function getbranchname(tree::T,
                                 branch::Int) where
-                  {T <: AbstractTree{OneTree}; MatchBranchType{T, Int}}
+    {T <: AbstractTree{OneTree}; MatchBranchType{T, Int}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return branch
 end
@@ -710,14 +715,14 @@ Is the node (referenced by name or node object) a leaf of the tree?
 function isleaf end
 @traitfn function isleaf(tree::T,
                          node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _isleaf(tree, _getnode(tree, node))
 end
 @traitfn function isleaf(tree::T,
                          node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _isleaf(tree, node)
 end
@@ -730,14 +735,14 @@ Is the node (referenced by name or node object) a root of the tree?
 function isroot end
 @traitfn function isroot(tree::T,
                          node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _isroot(tree, _getnode(tree, node))
 end
 @traitfn function isroot(tree::T,
                          node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _isroot(tree, node)
 end
@@ -751,14 +756,14 @@ root nor leaf)?
 function isinternal end
 @traitfn function isinternal(tree::T,
                              node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _isinternal(tree, _getnode(tree, node))
 end
 @traitfn function isinternal(tree::T,
                              node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _isinternal(tree, node)
 end
@@ -772,14 +777,14 @@ to other nodes)?
 function isunattached end
 @traitfn function isunattached(tree::T,
                                node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _isunattached(tree, _getnode(tree, node))
 end
 @traitfn function isunattached(tree::T,
                                node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _isunattached(tree, node)
 end
@@ -792,15 +797,15 @@ Return in degree of node.
 function indegree end
 @traitfn function indegree(tree::T,
                            node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _indegree(tree, _getnode(tree, node))
 end
 @traitfn function indegree(tree::T,
                            node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _indegree(tree, node)
 end
@@ -813,15 +818,15 @@ Return out degree of node.
 function outdegree end
 @traitfn function outdegree(tree::T,
                             node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _outdegree(tree, _getnode(tree, node))
 end
 @traitfn function outdegree(tree::T,
                             node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _outdegree(tree, node)
 end
@@ -834,14 +839,14 @@ Return the degree of a node including all connections.
 function degree end
 @traitfn function degree(tree::T,
                          node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _degree(tree, _getnode(tree, node))
 end
 @traitfn function degree(tree::T,
                          node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _degree(tree, node)
 end
@@ -854,15 +859,15 @@ Does the node have space for an[other] outbound connection?
 function hasoutboundspace end
 @traitfn function hasoutboundspace(tree::T,
                                    node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _hasoutboundspace(tree, _getnode(tree, node))
 end
 @traitfn function hasoutboundspace(tree::T,
                                    node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _hasoutboundspace(tree, node)
 end
@@ -875,15 +880,15 @@ Does the node have an inbound connection?
 function hasinbound end
 @traitfn function hasinbound(tree::T,
                              node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _hasinbound(tree, _getnode(tree, node))
 end
 @traitfn function hasinbound(tree::T,
                              node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _hasinbound(tree, node)
 end
@@ -896,15 +901,15 @@ Does the node have space for an inbound connection?
 function hasinboundspace end
 @traitfn function hasinboundspace(tree::T,
                                   node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _hasinboundspace(tree, _getnode(tree, node))
 end
 @traitfn function hasinboundspace(tree::T,
                                   node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _hasinboundspace(tree, node)
 end
@@ -918,15 +923,15 @@ node).
 function getinbound end
 @traitfn function getinbound(tree::T,
                              node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _getinbound(tree, _getnode(tree, node))
 end
 @traitfn function getinbound(tree::T,
                              node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getinbound(tree, node)
 end
@@ -940,15 +945,15 @@ not be implemented for some node types.
 function getparent end
 @traitfn function getparent(tree::T,
                             node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _getnodename(tree, _getparent(tree, _getnode(tree, node)))
 end
 @traitfn function getparent(tree::T,
                             node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getparent(tree, node)
 end
@@ -961,15 +966,15 @@ Return the names of the outbound branches from this node.
 function getoutbounds end
 @traitfn function getoutbounds(tree::T,
                                node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _getoutbounds(tree, _getnode(tree, node))
 end
 @traitfn function getoutbounds(tree::T,
                                node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getoutbounds(tree, node)
 end
@@ -982,15 +987,15 @@ Return the [name(s) of] the child node(s) for this node [name].
 function getchildren end
 @traitfn function getchildren(tree::T,
                               node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _getnodename.(Ref(tree), _getchildren(tree, _getnode(tree, node)))
 end
 @traitfn function getchildren(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getchildren(tree, node)
 end
@@ -1003,15 +1008,15 @@ Returns all of the branches connected to a node.
 function getconnections end
 @traitfn function getconnections(tree::T, node::NL,
                                  exclude::AbstractVector = []) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     hasnode(tree, node) || error("Node $node does not exist")
     return _getconnections(tree, _getnode(tree, node), exclude)
 end
 
 @traitfn function getconnections(tree::T, node::N,
                                  exclude::AbstractVector = []) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getconnections(tree, node, exclude)
 end
@@ -1026,13 +1031,13 @@ a rooted node.
 function getsiblings end
 @traitfn function getsiblings(tree::T,
                               node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     return getnodename.(Ref(tree), _getsiblings(tree, getnode(tree, node)))
 end
 @traitfn function getsiblings(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getsiblings(tree, node)
 end
@@ -1045,14 +1050,14 @@ Does the node have a height defined?
 function hasheight end
 @traitfn function hasheight(tree::T,
                             node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     return hasheight(tree, getnode(tree, node))
 end
 @traitfn function hasheight(tree::T,
                             node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _hasheight(tree, node) ||
            (_hasrootheight(tree) &&
@@ -1068,20 +1073,19 @@ Return the height of the node.
 function getheight end
 @traitfn function getheight(tree::T,
                             node::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     return getheight(tree, getnode(tree, node))
 end
 @traitfn function getheight(tree::T,
                             node::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _hasheight(tree, node) ? _getheight(tree, node) :
            mapreduce(b -> getlength(tree, b), +, branchhistory(tree, node);
-                     init = hasrootheight(tree) ?
-                            getrootheight(tree) :
-                            0.0 * upreferred(branchdims(T)))
+                     init = hasrootheight(tree) ? getrootheight(tree) :
+                            zero(_lengthtype(T)))
 end
 
 """
@@ -1092,9 +1096,9 @@ Set the height of the node.
 function setheight! end
 @traitfn function setheight!(tree::T, node::NL,
                              height::Number) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     return _setheight!(tree,
                        getnode(tree,
                                node),
@@ -1102,7 +1106,7 @@ function setheight! end
 end
 @traitfn function setheight!(tree::T, node::N,
                              height::Number) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _setheight!(tree, node, height)
 end
@@ -1116,16 +1120,16 @@ Return the source node for this branch.
 function src end
 @traitfn function src(tree::T,
                       branch::B) where
-                  {T <: AbstractTree{OneTree, <:Rooted},
-                   B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree, <:Rooted},
+     B; !MatchBranchType{T, B}}
     return _src(tree,
                 getbranch(tree,
                           branch))
 end
 @traitfn function src(tree::T,
                       branch::B) where
-                  {T <: AbstractTree{OneTree, <:Rooted},
-                   B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree, <:Rooted},
+     B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _src(tree, branch)
 end
@@ -1138,15 +1142,15 @@ Return the destination node for this branch.
 function dst end
 @traitfn function dst(tree::T,
                       branch::B) where
-                  {T <: AbstractTree{OneTree, <:Rooted},
-                   B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree, <:Rooted},
+     B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _dst(tree, getbranch(tree, branch))
 end
 @traitfn function dst(tree::T,
                       branch::B) where
-                  {T <: AbstractTree{OneTree, <:Rooted},
-                   B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree, <:Rooted},
+     B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _dst(tree, branch)
 end
@@ -1159,14 +1163,14 @@ Return the nodes connected to `branch`.
 function conns end
 @traitfn function conns(tree::T,
                         branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _conns(tree, getbranch(tree, branch))
 end
 
 @traitfn function conns(tree::T,
                         branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _conns(tree, branch)
 end
@@ -1179,16 +1183,16 @@ Return the other node connected to `branch` that is not `exclude`.
 function conn end
 @traitfn function conn(tree::T, branch::B,
                        exclude::N) where
-                  {T <: AbstractTree{OneTree}, B,
-                   N; !MatchBranchNodeType{T, B, N}}
+    {T <: AbstractTree{OneTree}, B,
+     N; !MatchBranchNodeType{T, B, N}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     _hasnode(tree, exclude) || error("Node $exclude does not exist")
     return _conn(tree, _getbranch(tree, branch), _getnode(tree, exclude))
 end
 @traitfn function conn(tree::T, branch::B,
                        exclude::N) where
-                  {T <: AbstractTree{OneTree}, B,
-                   N; MatchBranchNodeType{T, B, N}}
+    {T <: AbstractTree{OneTree}, B,
+     N; MatchBranchNodeType{T, B, N}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     _hasnode(tree, exclude) || error("Node $exclude does not exist")
     return _conn(tree, branch, exclude)
@@ -1202,13 +1206,13 @@ Return the length of this branch.
 function getlength end
 @traitfn function getlength(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getlength(tree, _getbranch(tree, branch))
 end
 @traitfn function getlength(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getlength(tree, branch)
 end
@@ -1221,13 +1225,13 @@ Return whether the branch has a length.
 function haslength end
 @traitfn function haslength(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _haslength(tree, _getbranch(tree, branch))
 end
 @traitfn function haslength(tree::T,
                             branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _haslength(tree, branch)
 end
@@ -1237,16 +1241,21 @@ end
 
 Retrieve the leaf names from the tree (in some specific order).
 """
-getleafnames(tree::AbstractTree, order::TraversalOrder = anyorder) = _getleafnames(tree,
-                                                                                   order)
+function getleafnames(tree::AbstractTree, order::TraversalOrder = anyorder)
+    return _getleafnames(tree,
+                         order)
+end
 
 """
     getleaves(::AbstractTree[, ::TraversalOrder])
 
 Retrieve the leaves from the tree.
 """
-getleaves(tree::AbstractTree{OneTree}, order::TraversalOrder = anyorder) = _getleaves(tree,
-                                                                                      order)
+function getleaves(tree::AbstractTree{OneTree},
+                   order::TraversalOrder = anyorder)
+    return _getleaves(tree,
+                      order)
+end
 function getleaves(trees::AbstractTree{ManyTrees}, name,
                    order::TraversalOrder = anyorder)
     return _getleaves(gettree(trees, name), order)
@@ -1266,15 +1275,15 @@ function getleafinfo end
 getleafinfo(tree::AbstractTree) = _getleafinfo(tree)
 @traitfn function getleafinfo(tree::T,
                               leaf::NL) where
-                  {RT, NL,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {RT, NL,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     return _getleafinfo(tree,
                         getnode(tree,
                                 leaf))
 end
 @traitfn function getleafinfo(tree::T,
                               leaf::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, leaf) || error("Node $node does not exist")
     return _getleafinfo(tree, leaf)
 end
@@ -1297,22 +1306,22 @@ retrieve the node data for a node of the tree.
 function getnodedata end
 @traitfn function getnodedata(tree::T,
                               node::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     return _getnodedata(tree,
                         getnode(tree,
                                 node))
 end
 @traitfn function getnodedata(tree::T,
                               node::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getnodedata(tree, node)
 end
 @traitfn function getnodedata(tree::T, node::NL,
                               label) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     return _getnodedata(tree,
                         getnode(tree,
                                 node),
@@ -1320,7 +1329,7 @@ end
 end
 @traitfn function getnodedata(tree::T, node::N,
                               label) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _getnodedata(tree, node, label)
 end
@@ -1334,8 +1343,8 @@ Set the node data for a node of the tree.
 function setnodedata! end
 @traitfn function setnodedata!(tree::T, node::NL, label,
                                value) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     return _setnodedata!(tree,
                          getnode(tree,
                                  node),
@@ -1344,14 +1353,14 @@ function setnodedata! end
 end
 @traitfn function setnodedata!(tree::T, node::N, label,
                                value) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _setnodedata!(tree, node, label, value)
 end
 @traitfn function setnodedata!(tree::T, node::NL,
                                data) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     return _setnodedata!(tree,
                          getnode(tree,
                                  node),
@@ -1359,7 +1368,7 @@ end
 end
 @traitfn function setnodedata!(tree::T, node::N,
                                data) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, node) || error("Node $node does not exist")
     return _setnodedata!(tree, node, data)
 end
@@ -1372,13 +1381,13 @@ retrieve the branch data for a leaf of the tree.
 function getbranchdata end
 @traitfn function getbranchdata(tree::T,
                                 branch::B) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getbranchdata(tree, _getbranch(tree, branch))
 end
 @traitfn function getbranchdata(tree::T,
                                 branch::B) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _getbranchdata(tree, branch)
 end
@@ -1392,25 +1401,25 @@ Set the branch data for a branch of the tree.
 function setbranchdata! end
 @traitfn function setbranchdata!(tree::T, branch::B, label,
                                  value) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _setbranchdata!(tree, _getbranch(tree, branch), label, value)
 end
 @traitfn function setbranchdata!(tree::T, branch::B, label,
                                  value) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _setbranchdata!(tree, branch, label, value)
 end
 @traitfn function setbranchdata!(tree::T, branch::B,
                                  data) where
-                  {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; !MatchBranchType{T, B}}
     hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _setbranchdata!(tree, _getbranch(tree, branch), data)
 end
 @traitfn function setbranchdata!(tree::T, branch::B,
                                  data) where
-                  {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
+    {T <: AbstractTree{OneTree}, B; MatchBranchType{T, B}}
     _hasbranch(tree, branch) || error("Branch $branch does not exist")
     return _setbranchdata!(tree, branch, data)
 end
@@ -1421,7 +1430,7 @@ end
 Validate the tree by making sure that it is connected up correctly.
 """
 function validate!(tree::T) where
-         {TT, RT, NL, N, B, T <: AbstractTree{TT, RT, NL, N, B}}
+    {TT, RT, NL, N, B, T <: AbstractTree{TT, RT, NL, N, B}}
     _resetleaves!(tree)
     _validate!(tree) || return false
 
@@ -1480,14 +1489,14 @@ function traversal(tree::AbstractTree{OneTree},
 end
 @traitfn function traversal(tree::T, order::TraversalOrder,
                             init::NL) where
-                  {NL, RT,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
+    {NL, RT,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, NL}}
     _hasnode(tree, init) || error("Node $init does not exist")
     return _getnodename.(tree, _traversal(tree, order, [getnode(tree, init)]))
 end
 @traitfn function traversal(tree::T, order::TraversalOrder,
                             init::N) where
-                  {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree}, N; MatchNodeType{T, N}}
     _hasnode(tree, init) || error("Node $init does not exist")
     return _traversal(tree, order, [init])
 end
@@ -1500,16 +1509,16 @@ Return the name of all of the nodes that are ancestral to this node.
 function getancestors end
 @traitfn function getancestors(tree::T,
                                init::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     _hasnode(tree, init) || error("Node $init does not exist")
     return getnodename.(Ref(tree),
                         _treehistory(tree, getnode(tree, init))[2][2:end])
 end
 @traitfn function getancestors(tree::T,
                                init::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, init) || error("Node $init does not exist")
     return _treehistory(tree, init)[2][2:end]
 end
@@ -1522,16 +1531,16 @@ Return the names of all of the nodes that descend from this node.
 function getdescendants end
 @traitfn function getdescendants(tree::T,
                                  init::NL) where
-                  {NL,
-                   T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
-                                                                            NL}}
+    {NL,
+     T <: AbstractTree{OneTree, <:Rooted, NL}; !MatchNodeType{T,
+                                                              NL}}
     _hasnode(tree, init) || error("Node $init does not exist")
     return getnodename.(Ref(tree),
                         _treefuture(tree, getnode(tree, init))[2][2:end])
 end
 @traitfn function getdescendants(tree::T,
                                  init::N) where
-                  {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
+    {T <: AbstractTree{OneTree, <:Rooted}, N; MatchNodeType{T, N}}
     _hasnode(tree, init) || error("Node $init does not exist")
     return _treefuture(tree, init)[2][2:end]
 end

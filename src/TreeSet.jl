@@ -16,7 +16,7 @@ mutable struct TreeSet{LABEL, RT, NL, N, B,
                      info::Dict{LABEL, Dict{String, Any}} =
                      Dict(broadcast(key -> (key, Dict{String, Any}()),
                                     keys(treedict)))) where
-             {LABEL, RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
+        {LABEL, RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
         return new{LABEL, RT, NL, N, B, TREE}(treedict, info)
     end
 end
@@ -33,7 +33,7 @@ and the type of label used to identify trees.
 """
 function treesettype(::Type{TREE},
                      ::Type{LABEL} = String) where
-         {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}, LABEL}
+    {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}, LABEL}
     return TreeSet{LABEL, RT, NL, N, B, TREE}
 end
 
@@ -71,13 +71,13 @@ _gettree(ts::TreeSet, name) = ts.trees[name]
 
 import Base.eltype
 function eltype(::TreeSet{LABEL, RT, NL, N, B, TREE}) where
-         {LABEL, RT, NL, N, B,
-          TREE <: AbstractTree{OneTree, RT, NL, N, B}}
+    {LABEL, RT, NL, N, B,
+     TREE <: AbstractTree{OneTree, RT, NL, N, B}}
     return TREE
 end
 function eltype(::Type{TreeSet{LABEL, RT, NL, N, B, TREE}}) where
-         {LABEL, RT, NL, N, B,
-          TREE <: AbstractTree{OneTree, RT, NL, N, B}}
+    {LABEL, RT, NL, N, B,
+     TREE <: AbstractTree{OneTree, RT, NL, N, B}}
     return TREE
 end
 

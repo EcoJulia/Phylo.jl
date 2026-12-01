@@ -121,7 +121,7 @@ end
 
 function parsetrees(token, state, tokens, ::Type{TREE},
                     taxa) where
-         {RT, N, B, TREE <: AbstractTree{OneTree, RT, String, N, B}}
+    {RT, N, B, TREE <: AbstractTree{OneTree, RT, String, N, B}}
     notaxa = isempty(taxa)
     if isTRANSLATE(token)
         result = iterateskip(tokens, state)
@@ -206,7 +206,7 @@ end
 
 function parsenexus(token, state, tokens,
                     ::Type{TREE}) where
-         {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
+    {RT, NL, N, B, TREE <: AbstractTree{OneTree, RT, NL, N, B}}
     trees = missing
     treedata = missing
     taxa = Dict{NL, NL}()
@@ -241,7 +241,7 @@ function parsenexus(token, state, tokens,
                 isnothing(result) && return nothing
                 token, state = result
                 while !checktosemi(isEND, token, state, tokens) &&
-                    token.kind != T.ENDMARKER
+                      token.kind != T.ENDMARKER
                     result = iterateskip(tokens, state)
                     isnothing(result) && return nothing
                     token, state = result
@@ -283,8 +283,10 @@ end
 Parse an IOBuffer containing a nexus tree and convert into a phylogenetic
 tree of type TREE <: AbstractTree
 """
-parsenexus(io::IOBuffer, ::Type{TREE}) where {TREE <: AbstractTree} = parsenexus(tokenize(io),
-                                                                                 TREE)
+function parsenexus(io::IOBuffer, ::Type{TREE}) where {TREE <: AbstractTree}
+    return parsenexus(tokenize(io),
+                      TREE)
+end
 
 """
     parsenexus(io::IOStream, ::Type{TREE}) where TREE <: AbstractTree

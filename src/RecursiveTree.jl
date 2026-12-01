@@ -18,39 +18,43 @@ Base.@kwdef mutable struct RecursiveElt{RT, NL, MyType <: AbstractElt{RT, NL},
     name::Union{NL, Nothing} = nothing
     id::Union{Int, Missing} = missing
     in::Union{RecursiveElt{RT, NL, TheirType, TheirData, MyType, MyData,
-    BT, LenUnits}, Nothing} = nothing
+                           BT, LenUnits}, Nothing} = nothing
     conns::Vector{RecursiveElt{RT, NL, TheirType, TheirData, MyType, MyData,
-    BT, LenUnits}} = RecursiveElt{RT, NL, TheirType, TheirData, MyType, MyData,
-                                  BT, LenUnits}[]
+                               BT, LenUnits}} = RecursiveElt{RT, NL, TheirType,
+                                                             TheirData, MyType,
+                                                             MyData,
+                                                             BT, LenUnits}[]
     data::MyData = _emptydata(MyData)
     length::Union{LenUnits, Missing} = missing
 end
 
-const RecursiveNode{RT, NL, NodeData, BranchData, BT, LenUnits} = RecursiveElt{RT,
-                                                                               NL,
-                                                                               AbstractNode{RT,
-                                                                                            NL},
-                                                                               NodeData,
-                                                                               AbstractBranch{RT,
-                                                                                              NL},
-                                                                               BranchData,
-                                                                               BT,
-                                                                               LenUnits}
+const RecursiveNode{RT, NL, NodeData, BranchData, BT,
+                    LenUnits} = RecursiveElt{RT,
+                                             NL,
+                                             AbstractNode{RT,
+                                                          NL},
+                                             NodeData,
+                                             AbstractBranch{RT,
+                                                            NL},
+                                             BranchData,
+                                             BT,
+                                             LenUnits}
 
-const RecursiveBranch{RT, NL, NodeData, BranchData, BT, LenUnits} = RecursiveElt{RT,
-                                                                                 NL,
-                                                                                 AbstractBranch{RT,
-                                                                                                NL},
-                                                                                 BranchData,
-                                                                                 AbstractNode{RT,
-                                                                                              NL},
-                                                                                 NodeData,
-                                                                                 BT,
-                                                                                 LenUnits}
+const RecursiveBranch{RT, NL, NodeData, BranchData, BT,
+                      LenUnits} = RecursiveElt{RT,
+                                               NL,
+                                               AbstractBranch{RT,
+                                                              NL},
+                                               BranchData,
+                                               AbstractNode{RT,
+                                                            NL},
+                                               NodeData,
+                                               BT,
+                                               LenUnits}
 
 function RecursiveNode{RT, NL, NodeData, BranchData, BT, LenUnits}(name::NL,
                                                                    data::NodeData = nothing) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits}
+    {RT, NL, NodeData, BranchData, BT, LenUnits}
     return RecursiveNode{RT, NL, NodeData, BranchData,
                          BT, LenUnits}(name, nothing,
                                        RecursiveBranch{RT, NL, NodeData,
@@ -94,7 +98,7 @@ mutable struct RecursiveTree{RT, NL, NodeData, BranchData, BT <: BranchingType,
                                              tipdata::TD = _emptydata(TD),
                                              rootheight::Union{LenUnits,
                                                                Missing} = missing) where
-             {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
+        {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
         NT = RecursiveNode{RT, NL, NodeData, BranchData, BT, LenUnits}
         BrT = RecursiveBranch{RT, NL, NodeData, BranchData, BT, LenUnits}
         tree = new{RT, NL, NodeData, BranchData,
@@ -116,7 +120,7 @@ mutable struct RecursiveTree{RT, NL, NodeData, BranchData, BT <: BranchingType,
 end
 
 function RecursiveTree{RT, NL, NodeData, BranchData, BT, LenUnits, TD}(leafinfos::TD) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
     leafnames = unique(info[1] for info in getiterator(leafinfos))
     return RecursiveTree{RT, NL, NodeData, BranchData, BT, LenUnits, TD}(leafnames;
                                                                          tipdata = leafinfos)
@@ -133,7 +137,7 @@ _preferbranchobjects(::Type{<:RecursiveElt}) = true
 import Phylo.API: _validate!
 function _validate!(tree::RecursiveTree{RT, NL, NodeData, BranchData,
                                         BT, LenUnits, TD}) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
     tree.isvalid = true
 
     if !_matchlabels(NL, _tiplabeltype(tree))
@@ -261,11 +265,11 @@ const UnrootedTree = ReTD{Unrooted, PolytomousBranching, Float64}
 
 _emptydata(::Type{Data}) where {Data} = Data()
 function _emptydata(::Type{RecursiveNode{RT, NL, NodeData, BranchData}}) where
-         {RT, NL, NodeData, BranchData}
+    {RT, NL, NodeData, BranchData}
     return _newdata(NodeData)
 end
 function _emptydata(::Type{RecursiveBranch{RT, NL, NodeData, BranchData}}) where
-         {RT, NL, NodeData, BranchData}
+    {RT, NL, NodeData, BranchData}
     return _newdata(BranchData)
 end
 
@@ -280,12 +284,12 @@ _matchlabels(::Type{S}, ::Type{Nothing}) where {S} = true
 
 function _gettdlabels(t::RecursiveTree{RT, NL, NodeData, BranchData,
                                        BT, LenUnits, TD}) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
     return collect(keys(getleafinfo(t)))
 end
 function _gettdlabels(t::RecursiveTree{RT, NL, NodeData, BranchData,
                                        BT, LenUnits, DataFrame}) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits}
+    {RT, NL, NodeData, BranchData, BT, LenUnits}
     return unique(getleafinfo(t)[:, 1])
 end
 
@@ -302,7 +306,7 @@ _gettreename(tree::RecursiveTree) = tree.name
 import Phylo.API: _leafinfotype
 function _leafinfotype(::Type{<:RecursiveTree{RT, NL, NodeData, BranchData, BT,
                                               LenUnits, TD}}) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
     return TD
 end
 
@@ -313,7 +317,7 @@ import Phylo.API: _setleafinfo!
 function _setleafinfo!(tree::RecursiveTree{RT, NL, NodeData, BranchData, BT,
                                            LenUnits, TD},
                        leafinfo::TD) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT, NL, NodeData, BranchData, BT, LenUnits, TD}
     return (tree.tipdata = leafinfo)
 end
 
@@ -337,7 +341,7 @@ function _hasnode(tree::RecursiveTree{RT, NL}, name::NL) where {RT, NL}
 end
 function _hasnode(tree::RecursiveTree{RT, NL},
                   node::N) where
-         {RT, NL, N <: RecursiveNode{RT, NL}}
+    {RT, NL, N <: RecursiveNode{RT, NL}}
     return haskey(tree.nodedict, node.name)
 end
 
@@ -358,7 +362,7 @@ function _createnode!(tree::RecursiveTree{RT, NL, NodeData, BranchData, BT,
                                           LenUnits, TD},
                       name::Union{NL, Missing},
                       data::NodeData = _emptydata(NodeData)) where
-         {RT <: Rooted, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT <: Rooted, NL, NodeData, BranchData, BT, LenUnits, TD}
     NT = RecursiveNode{RT, NL, NodeData, BranchData, BT, LenUnits}
     nodename = ismissing(name) ? _newnodelabel(tree) : name
     _hasnode(tree, nodename) && error("Node $nodename already exists in tree.")
@@ -376,7 +380,7 @@ function _createnode!(tree::RecursiveTree{Unrooted, NL, NodeData, BranchData,
                                           BT, LenUnits, TD},
                       name::Union{NL, Missing},
                       data::NodeData = _emptydata(NodeData)) where
-         {NL, NodeData, BranchData, BT, LenUnits, TD}
+    {NL, NodeData, BranchData, BT, LenUnits, TD}
     NT = RecursiveNode{Unrooted, NL, NodeData, BranchData, BT, LenUnits}
     nodename = ismissing(name) ? _newnodelabel(tree) : name
     _hasnode(tree, nodename) && error("Node $nodename already exists in tree.")
@@ -447,8 +451,7 @@ end
 import Phylo.API: _removeinbound!
 function _removeinbound!(tree::RecursiveTree{RT},
                          node::RecursiveNode{RT},
-                         branch::RecursiveBranch{RT} = node.in) where {
-                                                                       RT <:
+                         branch::RecursiveBranch{RT} = node.in) where {RT <:
                                                                        Rooted}
     _hasinbound(tree, node) ||
         error("Node $(node.name) has no inbound connection")
@@ -464,7 +467,7 @@ function _hasoutboundspace(::RecursiveTree{<:Rooted, NL, TheirData, MyData,
                                            BinaryBranching, LenUnits, TD},
                            node::RecursiveNode{<:Rooted, NL, TheirData, MyData,
                                                BinaryBranching, LenUnits}) where
-         {NL, TheirData, MyData, TD, LenUnits}
+    {NL, TheirData, MyData, TD, LenUnits}
     return length(node.conns) < 2
 end
 
@@ -473,7 +476,7 @@ function _hasspace(::RecursiveTree{Unrooted, NL, TheirData, MyData,
                                    BinaryBranching, LenUnits, TD},
                    node::RecursiveNode{Unrooted, NL, TheirData, MyData,
                                        BinaryBranching, LenUnits}) where
-         {NL, TheirData, MyData, LenUnits, TD}
+    {NL, TheirData, MyData, LenUnits, TD}
     return length(node.conns) < 3
 end
 
@@ -554,8 +557,16 @@ import Phylo.API: _branchdims
 _branchdims(T::Type{<:RecursiveTree}) = _branchdims(branchtype(T))
 function _branchdims(::Type{<:RecursiveBranch{RT, NL, NodeData, BranchData, BT,
                                               LenUnits}}) where
-         {RT, NL, NodeData, BranchData, BT, LenUnits}
+    {RT, NL, NodeData, BranchData, BT, LenUnits}
     return dimension(LenUnits)
+end
+
+import Phylo.API: _lengthtype
+_lengthtype(T::Type{<:RecursiveTree}) = _lengthtype(branchtype(T))
+function _lengthtype(::Type{<:RecursiveBranch{RT, NL, NodeData, BranchData, BT,
+                                              LenUnits}}) where
+    {RT, NL, NodeData, BranchData, BT, LenUnits}
+    return LenUnits
 end
 
 import Phylo.API: _getlength
@@ -586,11 +597,11 @@ end
 
 import Phylo.API: _nodedatatype
 function _nodedatatype(::Type{<:RecursiveTree{RT, NL, NodeData, BranchData}}) where
-         {RT, NL, NodeData, BranchData}
+    {RT, NL, NodeData, BranchData}
     return NodeData
 end
 function _nodedatatype(::Type{<:RecursiveNode{RT, NL, NodeData, BranchData}}) where
-         {RT, NL, NodeData, BranchData}
+    {RT, NL, NodeData, BranchData}
     return NodeData
 end
 
@@ -608,11 +619,11 @@ end
 
 import Phylo.API: _branchdatatype
 function _branchdatatype(::Type{<:RecursiveTree{RT, NL, NodeData, BranchData}}) where
-         {RT, NL, NodeData, BranchData}
+    {RT, NL, NodeData, BranchData}
     return BranchData
 end
 function _branchdatatype(::Type{<:RecursiveBranch{RT, NL, NodeData, BranchData}}) where
-         {RT, NL, NodeData, BranchData}
+    {RT, NL, NodeData, BranchData}
     return BranchData
 end
 
@@ -649,7 +660,7 @@ function _createbranch!(tree::RecursiveTree{RT, NL, NodeData, BranchData, BT,
                         len::Union{LenUnits, Missing} = missing,
                         name = missing,
                         data::BranchData = _emptydata(BranchData)) where
-         {RT <: Rooted, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {RT <: Rooted, NL, NodeData, BranchData, BT, LenUnits, TD}
     if ismissing(name)
         name = length(tree.branches) + 1
     end
@@ -696,7 +707,7 @@ function _createbranch!(tree::RecursiveTree{Unrooted, NL, NodeData, BranchData,
                         len::Union{LenUnits, Missing} = missing,
                         name = missing,
                         data::BranchData = _emptydata(BranchData)) where
-         {Unrooted, NL, NodeData, BranchData, BT, LenUnits, TD}
+    {Unrooted, NL, NodeData, BranchData, BT, LenUnits, TD}
     if ismissing(name)
         name = length(tree.branches) + 1
     end
@@ -838,7 +849,7 @@ import Phylo.API: _renamenode!
 function _renamenode!(tree::RecursiveTree{RT, NL, ND, BD, BT, LU, TD},
                       oldnode::RecursiveNode{RT, NL},
                       newname::NL) where
-         {RT, NL, ND, BD, BT, LU, TD}
+    {RT, NL, ND, BD, BT, LU, TD}
     _renametipdata!(tree, oldnode.name, newname) || return false
     oldname = oldnode.name
     id = tree.nodedict[oldname]

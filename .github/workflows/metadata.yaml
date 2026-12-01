@@ -1,4 +1,4 @@
-name: Metadata and hygene
+name: Metadata and hygiene
 
 on:
   push:
@@ -25,19 +25,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Set up julia
-        uses: julia-actions/setup-julia@v2
+        uses: julia-actions/setup-julia@v3
         with:
           version: '1'
           arch: x64
       - name: Cache
-        uses: julia-actions/cache@v2
+        uses: julia-actions/cache@v3
       - name: Build package
         uses: julia-actions/julia-buildpkg@v1
-      - name: Running
-        uses: julia-actions/julia-runtest@v1
-        env:
-          RSMD_CROSSWALK: TRUE
+      - name: Running hygiene tests
+        # Through Pkg.test, which provides the test target's dependencies
+        run: julia --project=. -e 'using Pkg; Pkg.test(test_args = ["extras_clean"])'

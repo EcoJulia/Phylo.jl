@@ -14,11 +14,14 @@ try
     global skipR = false
 catch
     global skipR = true
-    if mustCrossvalidate
-        error("R not installed, JULIA_MUST_CROSSVALIDATE set")
-    else
-        @warn "R not installed, skipping R cross-validation."
-    end
+end
+
+# With no R found, RCall's first load fails but a second succeeds, so ask RCall
+# where R is
+skipR = skipR || isempty(RCall.Rhome)
+if skipR
+    mustCrossvalidate && error("R not installed, JULIA_MUST_CROSSVALIDATE set")
+    @warn "R not installed, skipping R cross-validation."
 end
 
 !skipR && include("run_inference.jl")

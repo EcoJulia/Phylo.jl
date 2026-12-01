@@ -21,7 +21,7 @@ jobs:
     strategy:
       matrix:
         julia-version:
-          - '1.6'
+          - '1.10'
           - '1'
         os:
           - ubuntu-latest
@@ -35,10 +35,6 @@ jobs:
           - ${{ false }}
         exclude:
           - os: macOS-latest
-            julia-version: '1.6'
-            arch: arm64
-          - os: macOS-latest
-            julia-version: '1'
             arch: x64
           - os: ubuntu-latest
             arch: arm64
@@ -53,9 +49,9 @@ jobs:
       fail-fast: false
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: Set up julia
-      uses: julia-actions/setup-julia@v2
+      uses: julia-actions/setup-julia@v3
       with:
         version: ${{ matrix.julia-version }}
         arch: ${{ matrix.arch }}
@@ -72,15 +68,23 @@ jobs:
         install.packages("phylolm", repos="http://cran.r-project.org")
       shell: R --vanilla --file={0}
     - name: Cache
-      uses: julia-actions/cache@v2
+      uses: julia-actions/cache@v3
+    - name: Restore Conda's environment directory
+      # The cache restores Conda's package, which records this directory, but not
+      # the directory, and Conda (which RCall loads) cannot precompile without it
+      run: mkpath(joinpath(first(DEPOT_PATH), "conda", "3", string(Sys.ARCH)))
+      shell: julia --color=yes {0}
     - name: Build package
       uses: julia-actions/julia-buildpkg@v1
     - name: Running
       uses: julia-actions/julia-runtest@v1
+      env:
+        # Where R is installed, a missing R fails the R tests rather than skipping them
+        JULIA_MUST_CROSSVALIDATE: ${{ matrix.r-testing && '1' || '0' }}
     - name: Process coverage
       uses: julia-actions/julia-processcoverage@v1
     - name: Codecov
-      uses: codecov/codecov-action@v4
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         verbose: true

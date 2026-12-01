@@ -73,8 +73,8 @@ const TraitTree{NTraits} = TReTD{Union{Float64,
 
 function threepoint!(tree::T, trait::Vector{String},
                      nodes::Vector{N}) where
-         {TT, RT, NL, N <: AbstractElt{RT, NL}, B <: AbstractElt{RT, NL},
-          T <: AbstractTree{TT, RT, NL, N, B}}
+    {TT, RT, NL, N <: AbstractElt{RT, NL}, B <: AbstractElt{RT, NL},
+     T <: AbstractTree{TT, RT, NL, N, B}}
     # prefrom algortihm in Ho & Ane 2014
     # function estimaterates gets inputs into right form
     # nodes - vector of nodes in the traversal order
@@ -229,8 +229,8 @@ end
 function tooptimise(lambda::Vector{Float64}, tree::T, nodes::Vector{N},
                     trait::Vector{String},
                     n::Int) where
-         {TT, RT, NL, N <: AbstractElt{RT, NL}, B <: AbstractElt{RT, NL},
-          T <: AbstractTree{TT, RT, NL, N, B}}
+    {TT, RT, NL, N <: AbstractElt{RT, NL}, B <: AbstractElt{RT, NL},
+     T <: AbstractTree{TT, RT, NL, N, B}}
     # lambda - value for Signal   
     # tree - tree
     # nodes - nodes of the tree in traversal order

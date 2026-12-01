@@ -5,6 +5,7 @@ module TestRand
 using Phylo
 using DataFrames
 using Random
+using Unitful
 
 using Test
 
@@ -92,5 +93,37 @@ end
     @test ntrees(ts) == 20
     @test length(getleafnames(ts)) == length(names)
     @test length(getnodenames(first(gettrees(ts)))) .== length(names) * 2 - 1
+end
+
+@testset "Heights with units" begin
+    # The same draws give the same tree, in the height's own unit
+    for S in (Ultrametric, Nonultrametric), u in (u"yr", u"Myr")
+        plain = rand(Xoshiro(7), S(20, 10.0))
+        tree = rand(Xoshiro(7), S(20, 10.0u))
+        heights = nodeheights(tree)
+        @test eltype(heights) == typeof(1.0u)
+        @test ustrip.(u, collect(heights)) ≈ collect(nodeheights(plain))
+    end
+    tree = rand(Ultrametric(20, 10.0u"Myr"))
+    @test all(h -> h ≈ 10.0u"Myr", heightstoroot(tree))
+end
+
+@testset "Brownian traits with units" begin
+    # The same trees, without units and in millions of years
+    plain = rand(Xoshiro(7), Ultrametric(20, 10.0))
+    myr = rand(Xoshiro(7), Ultrametric(20, 10.0u"Myr"))
+    expected = rand(Xoshiro(2), BrownianTrait(plain, "t", 1.0, σ² = 0.01))
+    # The same draws give the same trait in mm, on either tree
+    for (tree, σ²) in ((plain, 0.01u"mm^2"), (myr, 0.01u"mm^2/Myr"))
+        bm = BrownianTrait(tree, "t", 1.0u"mm", σ² = σ²)
+        trait = rand(Xoshiro(2), bm)
+        @test all(value -> unit(value) == u"mm", values(trait))
+        @test all(name -> ustrip(u"mm", trait[name]) ≈ expected[name],
+                  keys(expected))
+        # rand! writes the same values into the node data
+        rand!(Xoshiro(2), bm, tree)
+        @test all(name -> getnodedata(tree, name, "t") == trait[name],
+                  keys(trait))
+    end
 end
 end

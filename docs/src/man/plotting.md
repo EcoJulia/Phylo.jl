@@ -14,6 +14,8 @@ It adds these keywords to the ones initially supported by Plots.jl:
 - tipfont: a tuple defining the font to use for leaf names (default is `(7,)`),
 which sets the font size to 7 - for font definitions see
 [Plots annotation fonts](https://docs.juliaplots.org/latest/generated/gr/#gr-ref20)
+- scalebar: `true` draws a scale bar, labelled with its length and the unit of
+the branch lengths; by default one is drawn when the branch lengths have units
 
 ## Example plots
 

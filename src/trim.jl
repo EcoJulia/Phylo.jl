@@ -24,8 +24,8 @@ function droptips! end
 @traitfn function droptips!(tree::T,
                             tips::AbstractVector{N};
                             keep::Bool = false) where
-                  {N, RT, NL,
-                   T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, N}}
+    {N, RT, NL,
+     T <: AbstractTree{OneTree, RT, NL}; !MatchNodeType{T, N}}
     return isempty(tips) ? NL[] :
            droptips!(tree, [getnode(tree, tip) for tip in tips], keep = keep)
 end
@@ -33,8 +33,8 @@ end
 @traitfn function droptips!(tree::T,
                             tips::AbstractVector{N};
                             keep::Bool = false) where
-                  {N, RT, NL,
-                   T <: AbstractTree{OneTree, RT, NL}; MatchNodeType{T, N}}
+    {N, RT, NL,
+     T <: AbstractTree{OneTree, RT, NL}; MatchNodeType{T, N}}
     keep_tips = N[tip for tip in getleaves(tree) if tip ∉ tips]
     tipnames = NL[getnodename(tree, tip) for tip in tips]
 
@@ -102,15 +102,15 @@ function keeptips! end
 @traitfn function keeptips!(tree::T,
                             tips::AbstractVector{N};
                             keep::Bool = false) where
-                  {N, RT,
-                   T <: AbstractTree{OneTree, RT}; !MatchNodeType{T, N}}
+    {N, RT,
+     T <: AbstractTree{OneTree, RT}; !MatchNodeType{T, N}}
     return keeptips!(tree, [getnode(tree, tip) for tip in tips], keep = keep)
 end
 
 @traitfn function keeptips!(tree::T,
                             tips::AbstractVector{N};
                             keep::Bool = false) where
-                  {N, RT, T <: AbstractTree{OneTree, RT}; MatchNodeType{T, N}}
+    {N, RT, T <: AbstractTree{OneTree, RT}; MatchNodeType{T, N}}
     drop_tips = N[tip for tip in getleaves(tree) if tip ∉ tips]
     return droptips!(tree, drop_tips, keep = keep)
 end
