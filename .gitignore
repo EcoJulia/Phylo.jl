@@ -1,9 +1,10 @@
 *.jl.cov
 *.jl.*.cov
 *.jl.mem
-/Manifest.toml
-test/Manifest.toml
-docs/Manifest.toml
 Data/.gbif_credentials.jl
 *.csv
 Manifest.toml
+*benchmark_datasets
+.DS_Store
+/.vscode
+.Rhistory
