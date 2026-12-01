@@ -47,29 +47,35 @@ end
     nodeheights(tree::Phylo.AbstractTree; onlyleaves = false, noleaves = false)
 
 Returns a `DimArray` of the height of all nodes in `tree` over the root node,
-along `Dim{:node}` by node name. `onlyleaves` and `noleaves` filter the nodes for
-leaves and internal nodes, respectively
+along `Dim{:node}` by node name, with the nodes in preorder. `onlyleaves` and
+`noleaves` filter the nodes for leaves and internal nodes, respectively
 """
 function nodeheights(tree::Phylo.AbstractTree; onlyleaves = false,
                      noleaves = false)
+    L = _lengthtype(typeof(tree))
+    root = getnodename(tree, getroot(tree))
+    n = onlyleaves ? nleaves(tree) :
+        noleaves ? nnodes(tree) - nleaves(tree) : nnodes(tree)
+    names = sizehint!(typeof(root)[], n)
+    heights = sizehint!(L[], n)
+    # Each node's height is its parent's plus its branch, so one pass in preorder
+    # writes every height kept straight into the result
     function findheights!(clade, parentheight)
         myheight = parentheight
         if hasinbound(tree, clade)
             myheight += getlength(tree, getinbound(tree, clade))
         end
-        height[At(clade)] = myheight
+        leaf = isleaf(tree, clade)
+        if onlyleaves ? leaf : (noleaves ? !leaf : true)
+            push!(names, clade)
+            push!(heights, myheight)
+        end
         for ch in getchildren(tree, clade)
             findheights!(ch, myheight)
         end
     end
-    L = _lengthtype(typeof(tree))
-    names = getnodename.((tree,), traversal(tree, preorder))
-    height = DimArray(Vector{L}(undef, nnodes(tree)), Dim{:node}(names))
-    root = getnodename(tree, getroot(tree))
     findheights!(root, zero(L))
-    onlyleaves && return height[map(t -> isleaf(tree, t), names)]
-    noleaves && return height[map(t -> !isleaf(tree, t), names)]
-    return height
+    return DimArray(heights, Dim{:node}(names))
 end
 
 """

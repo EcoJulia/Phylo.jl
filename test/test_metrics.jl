@@ -75,6 +75,14 @@ end
         heights = nodeheights(tree)
         @test collect(lookup(heights, :node)) ==
               getnodename.(tree, traversal(tree, preorder))
+        # Each filter keeps the leaves or the internal nodes, in the same order
+        allnodes = collect(lookup(heights, :node))
+        for (leaves, kept) in ((true, nodeheights(tree, onlyleaves = true)),
+                               (false, nodeheights(tree, noleaves = true)))
+            keep = [isleaf(tree, node) == leaves for node in allnodes]
+            @test collect(lookup(kept, :node)) == allnodes[keep]
+            @test parent(kept) == parent(heights)[keep]
+        end
         for _ in 1:20
             i, j = rand(eachindex(names)), rand(eachindex(names))
             i == j && continue
