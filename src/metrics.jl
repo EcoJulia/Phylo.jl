@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 using LinearAlgebra: diag
-using DimensionalData: DimArray, Dim, At
+using DimensionalData: DimArray, Dim, lookup
 
 """
     mrca(tree::AbstractTree, target)
@@ -162,17 +162,18 @@ end
 # proportional to the number of pairs.
 function _sharedpaths(tree::AbstractTree{OneTree, OneRoot}, names)
     index = Dict(name => i for (i, name) in enumerate(names))
-    height = nodeheights(tree)
+    heights = nodeheights(tree)
+    height = Dict(zip(lookup(heights, :node), heights))
     shared = zeros(_lengthtype(typeof(tree)), length(names), length(names))
     below = Dict{eltype(names), Vector{Int}}()
     for node in traversal(tree, postorder)
         name = getnodename(tree, node)
         if isleaf(tree, node)
             i = index[name]
-            shared[i, i] = height[At(name)]
+            shared[i, i] = height[name]
             below[name] = [i]
         else
-            h = height[At(name)]
+            h = height[name]
             leaves = Int[]
             for child in getchildren(tree, name)
                 clade = pop!(below, child)
