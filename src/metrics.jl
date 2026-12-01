@@ -93,7 +93,7 @@ end
     distances(tree::AbstractTree)
 
 Pairwise distances between all leaf nodes on a tree, as a `DimArray` along
-`Dim{:from_leaf}` and `Dim{:to_leaf}`, each over the leaf names in the order of
+`Dim{:from}` and `Dim{:to}`, each over the leaf names in the order of
 `getleaves(tree)`.
 
 For a rooted tree whose branches all have lengths, each distance is computed as
@@ -110,7 +110,7 @@ function distances(tree::AbstractTree)
         shared = _sharedpaths(tree, names)
         h = diag(shared)
         shared .= h .+ h' .- 2 .* shared
-        return DimArray(shared, _leafpairdims(names))
+        return DimArray(shared, _pairdims(names))
     end
     # Each route is summed once and mirrored: summed in the other direction, a
     # distance can differ in its last bit
@@ -121,7 +121,7 @@ function distances(tree::AbstractTree)
     for (j, lj) in enumerate(leaves), i in 1:j
         d[i, j] = d[j, i] = distance(tree, leaves[i], lj)
     end
-    return DimArray(d, _leafpairdims(names))
+    return DimArray(d, _pairdims(names))
 end
 
 """
@@ -131,8 +131,8 @@ The phylogenetic variance-covariance matrix of the leaves of a rooted tree: for
 each pair of leaves, the length of the path from the root that they share (the
 height of their most recent common ancestor), with each leaf's height on the
 diagonal. This is the covariance of trait values at the leaves under Brownian
-motion with unit rate. Returns a `DimArray` along `Dim{:from_leaf}` and
-`Dim{:to_leaf}`, each over the leaf names in the order of `getleaves(tree)`.
+motion with unit rate. Returns a `DimArray` along `Dim{:from}` and `Dim{:to}`,
+each over the leaf names in the order of `getleaves(tree)`.
 Every branch must have a length.
 
 To factorise it with LAPACK, call `cholesky(Symmetric(parent(vcv(tree))))`.
@@ -143,11 +143,11 @@ function vcv(tree::AbstractTree{OneTree, OneRoot})
     _hasalllengths(tree) ||
         throw(ArgumentError("vcv needs every branch of the tree to have a length"))
     names = getnodename.(tree, getleaves(tree))
-    return DimArray(_sharedpaths(tree, names), _leafpairdims(names))
+    return DimArray(_sharedpaths(tree, names), _pairdims(names))
 end
 
-# The dimensions of a matrix over pairs of leaves, by leaf name
-_leafpairdims(names) = (Dim{:from_leaf}(names), Dim{:to_leaf}(names))
+# The dimensions of a matrix over ordered pairs drawn from `names`
+_pairdims(names) = (Dim{:from}(names), Dim{:to}(names))
 
 # The fast path needs a single rooted tree with a length on every branch
 _hasalllengths(::AbstractTree) = false

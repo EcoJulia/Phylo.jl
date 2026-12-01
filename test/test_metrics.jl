@@ -72,9 +72,9 @@ end
         # Same values as summing each route, along both dimensions by leaf name
         @test d ≈ routedistances(tree)
         for A in (d, V)
-            @test DimensionalData.name(dims(A)) == (:from_leaf, :to_leaf)
-            @test collect(lookup(A, :from_leaf)) == names
-            @test collect(lookup(A, :to_leaf)) == names
+            @test DimensionalData.name(dims(A)) == (:from, :to)
+            @test collect(lookup(A, :from)) == names
+            @test collect(lookup(A, :to)) == names
         end
         @test all(iszero, [d[i, i] for i in eachindex(names)])
         # The diagonal of vcv is the leaf heights, and distances follow from it
